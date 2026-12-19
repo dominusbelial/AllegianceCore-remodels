@@ -9,14 +9,16 @@ model name, frame, scale and effect points, and the original collision shape (se
 | Group | Models | State |
 |---|---|---|
 | Ships | 1 (IC Scout `fig13`) | pilot done |
+| Drones | 5 (wingman, heavy interceptor, miner, constructor, Dreghklar carrier) | done |
+| Stations | 1 (IC Garrison `ss27`) | done |
 | Missiles | 20 (11 meshes) | done |
 | Pickups and prize | 42 | done |
 | Probes, towers, mine packs | 14 | done |
 | Asteroids | 7 | done (procedural) |
-| Stations, remaining ships | — | next |
+| Remaining ships and stations | — | next (Iron Coalition first) |
 
-Materials: per-role PBR values with baked ambient occlusion (rule G3), built into an HD-pack style
-schema-3 texture pack.
+Materials: per-role PBR values with baked ambient occlusion, panel seams and edge wear (rule G3), detail levels
+(rule F2), built into an HD-pack style schema-3 texture pack. See `tools/convert/README.md`.
 
 ## Layout
 

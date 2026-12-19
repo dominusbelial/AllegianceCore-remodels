@@ -14,6 +14,10 @@ Measured basis: `fit.py` / `ell.py` (cvh + ellipsoid fit) on fig30, fig22, wc_ic
   pickups, asteroids): same stem, same frame and scale, same points, native collision. The game picks it up by
   name with no other change; the in-game size still comes from the core radius, so a remodel that fits the native
   box (B2, C2-C4) is drawn exactly as big as the original everywhere that model is used.
+  **Texture stems (found 2026-12-19):** a baked remodel gets a new UV layout, so it must NOT overwrite a native
+  texture that other, not-remodelled models also use (stations use the asteroid textures bgrnd03/51/52/53/55; acs02,
+  acs41, utl01, utl02, mis05/06 are shared too). The converter checks every texture stem against the Artwork corpus
+  and gives a shared one a remodel-own stem `<model>rx`; the shared original stays native.
 - **A3 Collision stays native.** Every `.cvh` comes from the original art, unchanged. A remodel changes visuals only.
 - **A4 Licence. Decided 2026-12-18: MIT.** The source art is MIT ("Copyright (c) 2017 FreeAllegiance",
   Artwork/LICENSE). The repo is MIT, and its NOTICE keeps the FreeAllegiance Artwork notice next to our own copyright.
@@ -27,6 +31,10 @@ Measured basis: `fit.py` / `ell.py` (cvh + ellipsoid fit) on fig30, fig22, wc_ic
   positions are x-negated on load, frame forwards y/z-negated (HitTest.cpp:796-800); net effect: raw cvh hull
   = mdl with Z negated (measured). Every check applies these exact transforms.
 - **B2 Size.** Bounding box within 3 % of native on every axis.
+  **Amended 2026-12-19 (found by astra on fig11):** native data can place a required point outside the native mesh
+  (fig11's missile mount sits 0.19 below it; D1/L2 then force geometry there). The UPPER limit per axis also covers
+  the span of weapon mounts and attached light records (minus their 2 % R tolerance) + 0.5 %; the lower limit stays
+  native - 3 %. Only models with such points get a wider limit.
 
 ## C. Collision fit (measured against the real native collision)
 

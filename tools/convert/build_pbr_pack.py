@@ -35,6 +35,7 @@ for pj in sorted(glob.glob(os.path.join(conv, "glb", "*", "*.patches.json"))):
     sidep = lambda c: os.path.join(os.path.dirname(pj), f"{stem}_{c}.png")
     if info["textured"] and os.path.exists(sidep("metal")):   # baked remodel: use its baked role maps
         metal = load_png(sidep("metal"))[..., :1]; rough = load_png(sidep("rough"))[..., :1]; emis = load_png(sidep("emis"))
+        if os.path.exists(sidep("normal")): normal = load_png(sidep("normal"))
     elif info["textured"]:
         lum = base @ np.array([0.2126, 0.7152, 0.0722], np.float32)
         r = ROCK_ROUGH.get(stem, 0.92); rough[..., 0] = r - 0.15 * np.clip((lum - lum.mean()) * 4, 0, 1)

@@ -1,0 +1,1 @@
+- Heavy Interceptor drone (hull 243, length 15.6): fighter-class drone; follow the native texture.

@@ -114,8 +114,26 @@ mdlframes = {f["name"]: f for f in side.get("mdlFrames", []) if f.get("name")}
 # ------------------------------------------------------------------ B2 size
 bn0, bn1 = nat["P"].min(0), nat["P"].max(0); br0, br1 = rem["P"].min(0), rem["P"].max(0)
 span = (br1 - br0) / (bn1 - bn0) * 100 - 100
-res("B2 size", np.all(np.abs(span) <= 3.0),
-    "span change X %+.2f%% Y %+.2f%% Z %+.2f%% (limit 3%%)" % tuple(span))
+# B2 amendment 2026-12-19: native data can put a required point (weapon muzzle, attached nav light) outside the
+# native mesh; D1/L2 then force geometry there. The upper limit per axis also covers the span of those points
+# (pulled in by their own 2 % R tolerance); the lower limit stays native - 3 %.
+_req = []
+for _m in side.get("mounts", []):
+    if _m["kind"] == "Weapon":
+        _fr = {f["name"]: f for f in col.get("frames", [])}.get(_m["nativeName"])
+        _req.append(np.array(cvh_pos(_fr["position"]) if _fr else _m["position"], float))
+_Rr = col["radius"]
+for _l in side.get("lights", []):
+    _p = np.array(_l["position"], float)
+    if np.linalg.norm(_p) > 1e-6: _req.append(_p)
+if _req:
+    _Q = np.vstack(_req + [bn0, bn1]); q0 = _Q.min(0) + 0.02 * _Rr; q1 = _Q.max(0) - 0.02 * _Rr
+    allow_hi = np.maximum(3.0, ((q1 - q0) / (bn1 - bn0) * 100 - 100) + 0.5)
+else:
+    allow_hi = np.full(3, 3.0)
+res("B2 size", np.all(span >= -3.0) and np.all(span <= allow_hi),
+    "span change X %+.2f%% Y %+.2f%% Z %+.2f%% (limit -3%% .. +%.1f/+%.1f/+%.1f%%, upper widened only to reach native mounts/lights)"
+    % (tuple(span) + tuple(allow_hi)))
 
 # ------------------------------------------------------------------ collision hulls (mdl space)
 hulls = []

@@ -16,7 +16,7 @@ ap.add_argument("--ws", required=True); ap.add_argument("--model", required=True
 ap.add_argument("--kind", choices=["ship", "station"], required=True)
 ap.add_argument("--type-id", required=True); ap.add_argument("--core", required=True)
 ap.add_argument("--style"); ap.add_argument("--notes")
-ap.add_argument("--checker", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "remodel-check", "check.py"))
+ap.add_argument("--checker", default=os.path.expanduser("~/Development/sculta-hulls/tools/remodel-check/check.py"))
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 ws, stem = A.ws, A.model
 side = json.load(open(f"{ws}/ref/{stem}.glbside.json")); col = side["collision"]; R = col["radius"]

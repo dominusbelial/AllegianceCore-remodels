@@ -17,7 +17,7 @@ ap.add_argument("--ws", required=True); ap.add_argument("--kind", required=True,
                 choices=["missile", "probe", "pickup", "prize"])
 ap.add_argument("--batch", required=True); ap.add_argument("--core", required=True)
 ap.add_argument("--style"); ap.add_argument("--notes"); ap.add_argument("--title", default="")
-ap.add_argument("--checker", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "remodel-check", "check.py"))
+ap.add_argument("--checker", default=os.path.expanduser("~/Development/sculta-hulls/tools/remodel-check/check.py"))
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 ws = A.ws; batch = json.loads(A.batch)
 BUDGET = {"missile": (300, 1_500), "probe": (1_000, 4_000), "pickup": (500, 2_000), "prize": (500, 1_500)}

@@ -1,0 +1,1 @@
+- Wingman interceptor drone (hull 212, length 13.2): fighter-class drone; follow the native texture.
