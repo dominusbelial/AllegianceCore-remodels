@@ -1,0 +1,96 @@
+# Tactical / seismic. Select the first or second paint swatch in each pair.
+def mis13(tactical,seismic) = tactical
+def mis14(tactical,seismic) = seismic
+enamel = mis13((0.805,0.388,0.085),(0.796,0.821,0.808))
+edge = mis13((0.985,0.55,0.123),(0.947,0.965,0.934))
+deep = mis13((0.506,0.232,0.079),(0.401,0.442,0.444))
+cap = mis13((0.9,0.918,0.902),(0.675,0.445,0.135))
+nosetrim = mis13((0.153,0.134,0.116),(0.076,0.288,0.511))
+divider = mis13((0.956,0.956,0.88),(0.642,0.679,0.695))
+tagcoat = mis13((0.8,0.091,0.08),(0.113,0.279,0.123))
+ductcoat = mis13((0.726,0.306,0.064),(0.605,0.65,0.663))
+lipZ = -1.6698558
+# Cruise airframe. Native stations (x, up, nose), including wing offsets.
+steel = (0.457,0.487,0.526)
+carbon = (0.108,0.132,0.155)
+yellow = (0.98,0.8,0.112)
+def coat(m,role,c) = m | rot(90,0,0) | mat(role,color=c,metallic=0.32,roughness=0.377) | unwrap() | pivot((0,0,0))
+
+# Six flats with twelve broken corners. The broad roof is offset above the thrust axis.
+def station(z,x,y,b,t) = (z,[(x*0.964,y-(y-b)*0.074),(x*0.964,y+(t-y)*0.074),(x*0.537,t-(t-y)*0.074),(x*0.426,t),(-x*0.426,t),(-x*0.537,t-(t-y)*0.074),(-x*0.964,y+(t-y)*0.074),(-x*0.964,y-(y-b)*0.074),(-x*0.537,b+(y-b)*0.074),(-x*0.426,b),(x*0.426,b),(x*0.537,b+(y-b)*0.074)])
+def waist(z) = station(z,0.182,-0.0276,-0.1304,0.2089)
+def stripe(z) = station(z,0.187,-0.0276,-0.1345,0.2135)
+def band(a,b,c) = coat(loft([stripe(a),stripe(b)]),"marking",c)
+casework = coat(loft([waist(-0.95),waist(1.16)]) | smooth(32),"hull",enamel)
+back = coat(loft([station(-1.569,0.093,0.026,-0.039,0.143),station(-1.263,0.182,0,-0.092,0.251),station(-1.232,0.186,-0.003,-0.098,0.255),waist(-0.939)]) | smooth(36),"hull",enamel)
+nose = coat(loft([waist(1.154),station(1.212,0.169,-0.023,-0.121,0.20),station(1.445,0.098,-0.005,-0.058,0.138),station(1.49,0.063,0.014,-0.021,0.098),station(1.523,0.013,0.034,0.027,0.054)]) | smooth(46),"hull",cap)
+collar = band(1.06,1.164,nosetrim)
+coupler = band(-0.658,-0.55,divider)
+seam = band(-0.957,-0.926,deep)
+# Rear caution chequer on sloping side panels and forward dorsal panel.
+def pad(w,h,d,x,y,z) = box(w,h,d,at=(x,y,z))
+def hazard(x,y,z,a) = pad(0.102,0.014,0.14,0,0,0) | rot(0,0,a) | move(x,y,z)
+def lightcell(x,y,z,a,dx,dz) = coat(pad(0.032,0.013,0.044,dx,0.006,dz) | rot(0,0,a) | move(x,y,z),"marking",yellow)
+topPlate = coat(hazard(0,0.209,0.443,0),"trim",carbon)
+dorsal0 = lightcell(0,0.209,0.443,0,-0.033,-0.046)
+dorsal1 = lightcell(0,0.209,0.443,0,0.033,-0.046)
+dorsal2 = lightcell(0,0.209,0.443,0,0,0)
+dorsal3 = lightcell(0,0.209,0.443,0,-0.033,0.046)
+dorsal4 = lightcell(0,0.209,0.443,0,0.033,0.046)
+leftPlate = coat(hazard(-0.16,0.045,-1.061,69),"trim",carbon)
+left0 = lightcell(-0.16,0.045,-1.061,69,-0.033,-0.046)
+left1 = lightcell(-0.16,0.045,-1.061,69,0.033,-0.046)
+left2 = lightcell(-0.16,0.045,-1.061,69,0,0)
+left3 = lightcell(-0.16,0.045,-1.061,69,-0.033,0.046)
+left4 = lightcell(-0.16,0.045,-1.061,69,0.033,0.046)
+rightPlate = coat(hazard(0.16,0.045,-1.061,-69),"trim",carbon)
+right0 = lightcell(0.16,0.045,-1.061,-69,-0.033,-0.046)
+right1 = lightcell(0.16,0.045,-1.061,-69,0.033,-0.046)
+right2 = lightcell(0.16,0.045,-1.061,-69,0,0)
+right3 = lightcell(0.16,0.045,-1.061,-69,-0.033,0.046)
+right4 = lightcell(0.16,0.045,-1.061,-69,0.033,0.046)
+# Long recessed service strip and transverse latches on the flat roof.
+hatch = coat(pad(0.093,0.014,0.422,0,0.208,0.818),"trim",mis13(deep,carbon))
+catchA = coat(pad(0.07,0.015,0.029,0,0.213,0.966),"metal",steel)
+catchB = coat(pad(0.07,0.015,0.029,0,0.213,0.674),"metal",steel)
+tag = coat(pad(0.098,0.011,0.077,0,0.209,-0.429),"trim",tagcoat)
+
+# Span stations use (-nose, up) as local cross section. The native roots cross over.
+def foil(x,y,a,b,t) = (x,[(-b,y),(-0.69*b-0.31*a,y-t),(-a,y),(-0.69*b-0.31*a,y+t)])
+def wing(x,a,b,sign) = loft([foil(-0.073,-0.1,-0.041,0.207,0.0187),foil(x-0.012,-0.011,a+0.004,b+0.007,0.0018),foil(x,-0.0105,a+0.012,b-0.003,0.0008)]) | rot(0,90,0) | scale(sign,1,1)
+starboard = coat(wing(0.915,-0.423,-0.306,1),"hull",enamel)
+port = coat(wing(0.926,-0.434,-0.316,-1),"hull",enamel)
+def rail(x,y,a,b,sign) = loft([foil(0.128,-0.0819,-0.015,0.103,0.016),foil(x,y,a,b,0.0017)]) | rot(0,90,0) | scale(sign,1,1)
+starboardRail = coat(rail(0.88,-0.0146,-0.353,-0.297,1),"trim",edge)
+portRail = coat(rail(0.891,-0.0146,-0.364,-0.307,-1),"trim",edge)
+def fillet(sign) = loft([foil(0.071,-0.087,-0.119,0.149,0.019),foil(0.204,-0.075,-0.15,0.045,0.013)]) | rot(0,90,0) | scale(sign,1,1)
+fairingR = coat(fillet(1),"metal",steel)
+fairingL = coat(fillet(-1),"metal",steel)
+
+# Tailplanes and single dorsal rudder with a raised central web.
+def plane(sign) = loft([foil(0.009,-0.0315,-1.484,-1.33,0.014),foil(0.352,-0.052,-1.563,-1.467,0.0009)]) | rot(0,90,0) | scale(sign,1,1)
+rightPlane = coat(plane(1),"trim",edge)
+leftPlane = coat(plane(-1),"trim",edge)
+def rudder(h,a,b,w) = (h,[(-w*0.2,-b),(w*0.2,-b),(w,-(a+b)*0.5),(w*0.23,-a),(-w*0.23,-a),(-w,-(a+b)*0.5)])
+tail = coat(loft([rudder(0.136,-1.523,-1.218,0.029),rudder(0.552,-1.496,-1.374,0.0015),rudder(0.564,-1.49,-1.382,0.0008)]) | rot(-90,0,0),"hull",enamel)
+web = coat(loft([rudder(0.237,-1.472,-1.314,0.024),rudder(0.51,-1.458,-1.396,0.004)]) | rot(-90,0,0),"trim",edge)
+
+# Dorsal scoop. Wedge tapers into spine and opens onto two dark intake ports.
+def scoop(z,y,h,w) = (z,[(-w,y),(w,y),(w,h-0.012),(w-0.012,h),(-w+0.012,h),(-w,h-0.012)])
+duct = coat(loft([scoop(-1.246,0.19,0.246,0.071),scoop(-0.656,0.197,0.395,0.072),scoop(-0.622,0.19,0.403,0.072)]) | smooth(28),"trim",ductcoat)
+intake = coat(loft([scoop(-0.65,0.198,0.389,0.061),scoop(-0.609,0.201,0.389,0.061)]),"metal",carbon)
+splitter = coat(pad(0.009,0.194,0.027,0,0.302,-0.618),"metal",steel)
+vaneA = coat(pad(0.126,0.009,0.023,0,0.263,-0.616),"metal",steel)
+vaneB = coat(pad(0.126,0.009,0.023,0,0.331,-0.616),"metal",steel)
+
+# Turned parts about the fixed thrust line. lipZ is constrained by collision R.
+def engine(p,role,c) = coat(revolve(p,segs=12) | smooth(42) | move(0,0.045464,lipZ),role,c)
+bell = engine([(0.056,0),(0.069,0),(0.074,0.01),(0.074,0.034),(0.083,0.077),(0.094,0.117),(0.051,0.117),(0.043,0.052),(0.056,0)],"metal",steel)
+throat = engine([(0.054,0.006),(0.061,0.006),(0.054,0.064),(0.033,0.045),(0.054,0.006)],"exhaust",(1,1,1))
+mask = coat(cyl(0.046,0.025,z0=lipZ+0.044,segs=12) | move(0,0.045464,0),"exhaust",(1,1,1))
+
+# Slanted hatch ribs pick up the seismic texture's black and yellow warning block.
+def rib(z) = coat(pad(0.096,0.009,0.036,0,0,0) | rot(0,-33,0) | move(0,0.216,z),"marking",mis13(deep,yellow))
+ribA = rib(0.745)
+ribB = rib(0.824)
+ribC = rib(0.903)

@@ -1,0 +1,204 @@
+# acs40  /  Octagonal countermeasure pod
+# Native coordinates (X,Y,Z) map to Sculta (X,-Z,Y). Colours are sRGB.
+def rgb(r,g,b) = (r/255,g/255,b/255)
+def hullPart(p,c) = p | mat("hull",color=c,metallic=0.28,roughness=0.52) | unwrap() | pivot((0,0,0))
+def trimPart(p,c) = p | mat("trim",color=c,metallic=0.39,roughness=0.43) | unwrap() | pivot((0,0,0))
+def metalPart(p,c) = p | mat("metal",color=c,metallic=0.68,roughness=0.33) | unwrap() | pivot((0,0,0))
+def markingPart(p,c) = p | mat("marking",color=c,metallic=0.39,roughness=0.43) | unwrap() | pivot((0,0,0))
+def face(p,a) = p | rot(0,0,a+67.5)
+def flank(w,d,h,r,t,a) = face(box(w,d,h) | move(0,r,t),a)
+def stud(u,t,a) = face(cone(0.025,0.018,0.015,segs=4) | rot(-90,0,0) | move(u,0.394,t),a)
+iron = rgb(60,62,63)
+edge = rgb(108,110,108)
+seam = rgb(29,30,28)
+
+# Load shell, with relieved waist for the alternating grids and studs
+shell = hullPart(revolve([(0, -0.409), (0.141, -0.409), (0.267, -0.371), (0.435, -0.14), (0.421, -0.132), (0.421, 0.132), (0.435, 0.14), (0.267, 0.371), (0.141, 0.409), (0, 0.409)],segs=8),iron)
+
+# Raised contact array
+button_0_00 = metalPart(stud(-0.111,-0.0945,0),rgb(86,88,85))
+button_0_01 = metalPart(stud(-0.111,-0.0315,0),edge)
+button_0_02 = metalPart(stud(-0.111,0.0315,0),edge)
+button_0_03 = metalPart(stud(-0.111,0.0945,0),rgb(86,88,85))
+button_0_10 = metalPart(stud(-0.037,-0.0945,0),edge)
+button_0_11 = metalPart(stud(-0.037,-0.0315,0),edge)
+button_0_12 = metalPart(stud(-0.037,0.0315,0),rgb(86,88,85))
+button_0_13 = metalPart(stud(-0.037,0.0945,0),edge)
+button_0_20 = metalPart(stud(0.037,-0.0945,0),edge)
+button_0_21 = metalPart(stud(0.037,-0.0315,0),rgb(86,88,85))
+button_0_22 = metalPart(stud(0.037,0.0315,0),edge)
+button_0_23 = metalPart(stud(0.037,0.0945,0),edge)
+button_0_30 = metalPart(stud(0.111,-0.0945,0),rgb(86,88,85))
+button_0_31 = metalPart(stud(0.111,-0.0315,0),edge)
+button_0_32 = metalPart(stud(0.111,0.0315,0),edge)
+button_0_33 = metalPart(stud(0.111,0.0945,0),rgb(86,88,85))
+
+# Recessed grid
+grille_1 = trimPart(flank(0.31,0.01,0.25,0.39,0,45),seam)
+upright_1_0 = metalPart(face(box(0.011,0.012,0.244) | move(-0.077,0.397,0),45),edge)
+cross_1_0 = metalPart(flank(0.309,0.013,0.011,0.395,-0.062,45),iron)
+upright_1_1 = metalPart(face(box(0.011,0.012,0.244) | move(0.0,0.397,0),45),edge)
+cross_1_1 = metalPart(flank(0.309,0.013,0.011,0.395,0.0,45),iron)
+upright_1_2 = metalPart(face(box(0.011,0.012,0.244) | move(0.077,0.397,0),45),edge)
+cross_1_2 = metalPart(flank(0.309,0.013,0.011,0.395,0.062,45),iron)
+
+# Raised contact array
+button_2_00 = metalPart(stud(-0.111,-0.0945,90),rgb(86,88,85))
+button_2_01 = metalPart(stud(-0.111,-0.0315,90),edge)
+button_2_02 = metalPart(stud(-0.111,0.0315,90),edge)
+button_2_03 = metalPart(stud(-0.111,0.0945,90),rgb(86,88,85))
+button_2_10 = metalPart(stud(-0.037,-0.0945,90),edge)
+button_2_11 = metalPart(stud(-0.037,-0.0315,90),edge)
+button_2_12 = metalPart(stud(-0.037,0.0315,90),rgb(86,88,85))
+button_2_13 = metalPart(stud(-0.037,0.0945,90),edge)
+button_2_20 = metalPart(stud(0.037,-0.0945,90),edge)
+button_2_21 = metalPart(stud(0.037,-0.0315,90),rgb(86,88,85))
+button_2_22 = metalPart(stud(0.037,0.0315,90),edge)
+button_2_23 = metalPart(stud(0.037,0.0945,90),edge)
+button_2_30 = metalPart(stud(0.111,-0.0945,90),rgb(86,88,85))
+button_2_31 = metalPart(stud(0.111,-0.0315,90),edge)
+button_2_32 = metalPart(stud(0.111,0.0315,90),edge)
+button_2_33 = metalPart(stud(0.111,0.0945,90),rgb(86,88,85))
+
+# Recessed grid
+grille_3 = trimPart(flank(0.31,0.01,0.25,0.39,0,135),seam)
+upright_3_0 = metalPart(face(box(0.011,0.012,0.244) | move(-0.077,0.397,0),135),edge)
+cross_3_0 = metalPart(flank(0.309,0.013,0.011,0.395,-0.062,135),iron)
+upright_3_1 = metalPart(face(box(0.011,0.012,0.244) | move(0.0,0.397,0),135),edge)
+cross_3_1 = metalPart(flank(0.309,0.013,0.011,0.395,0.0,135),iron)
+upright_3_2 = metalPart(face(box(0.011,0.012,0.244) | move(0.077,0.397,0),135),edge)
+cross_3_2 = metalPart(flank(0.309,0.013,0.011,0.395,0.062,135),iron)
+
+# Raised contact array
+button_4_00 = metalPart(stud(-0.111,-0.0945,180),rgb(86,88,85))
+button_4_01 = metalPart(stud(-0.111,-0.0315,180),edge)
+button_4_02 = metalPart(stud(-0.111,0.0315,180),edge)
+button_4_03 = metalPart(stud(-0.111,0.0945,180),rgb(86,88,85))
+button_4_10 = metalPart(stud(-0.037,-0.0945,180),edge)
+button_4_11 = metalPart(stud(-0.037,-0.0315,180),edge)
+button_4_12 = metalPart(stud(-0.037,0.0315,180),rgb(86,88,85))
+button_4_13 = metalPart(stud(-0.037,0.0945,180),edge)
+button_4_20 = metalPart(stud(0.037,-0.0945,180),edge)
+button_4_21 = metalPart(stud(0.037,-0.0315,180),rgb(86,88,85))
+button_4_22 = metalPart(stud(0.037,0.0315,180),edge)
+button_4_23 = metalPart(stud(0.037,0.0945,180),edge)
+button_4_30 = metalPart(stud(0.111,-0.0945,180),rgb(86,88,85))
+button_4_31 = metalPart(stud(0.111,-0.0315,180),edge)
+button_4_32 = metalPart(stud(0.111,0.0315,180),edge)
+button_4_33 = metalPart(stud(0.111,0.0945,180),rgb(86,88,85))
+
+# Recessed grid
+grille_5 = trimPart(flank(0.31,0.01,0.25,0.39,0,225),seam)
+upright_5_0 = metalPart(face(box(0.011,0.012,0.244) | move(-0.077,0.397,0),225),edge)
+cross_5_0 = metalPart(flank(0.309,0.013,0.011,0.395,-0.062,225),iron)
+upright_5_1 = metalPart(face(box(0.011,0.012,0.244) | move(0.0,0.397,0),225),edge)
+cross_5_1 = metalPart(flank(0.309,0.013,0.011,0.395,0.0,225),iron)
+upright_5_2 = metalPart(face(box(0.011,0.012,0.244) | move(0.077,0.397,0),225),edge)
+cross_5_2 = metalPart(flank(0.309,0.013,0.011,0.395,0.062,225),iron)
+
+# Raised contact array
+button_6_00 = metalPart(stud(-0.111,-0.0945,270),rgb(86,88,85))
+button_6_01 = metalPart(stud(-0.111,-0.0315,270),edge)
+button_6_02 = metalPart(stud(-0.111,0.0315,270),edge)
+button_6_03 = metalPart(stud(-0.111,0.0945,270),rgb(86,88,85))
+button_6_10 = metalPart(stud(-0.037,-0.0945,270),edge)
+button_6_11 = metalPart(stud(-0.037,-0.0315,270),edge)
+button_6_12 = metalPart(stud(-0.037,0.0315,270),rgb(86,88,85))
+button_6_13 = metalPart(stud(-0.037,0.0945,270),edge)
+button_6_20 = metalPart(stud(0.037,-0.0945,270),edge)
+button_6_21 = metalPart(stud(0.037,-0.0315,270),rgb(86,88,85))
+button_6_22 = metalPart(stud(0.037,0.0315,270),edge)
+button_6_23 = metalPart(stud(0.037,0.0945,270),edge)
+button_6_30 = metalPart(stud(0.111,-0.0945,270),rgb(86,88,85))
+button_6_31 = metalPart(stud(0.111,-0.0315,270),edge)
+button_6_32 = metalPart(stud(0.111,0.0315,270),edge)
+button_6_33 = metalPart(stud(0.111,0.0945,270),rgb(86,88,85))
+
+# Recessed grid
+grille_7 = trimPart(flank(0.31,0.01,0.25,0.39,0,315),seam)
+upright_7_0 = metalPart(face(box(0.011,0.012,0.244) | move(-0.077,0.397,0),315),edge)
+cross_7_0 = metalPart(flank(0.309,0.013,0.011,0.395,-0.062,315),iron)
+upright_7_1 = metalPart(face(box(0.011,0.012,0.244) | move(0.0,0.397,0),315),edge)
+cross_7_1 = metalPart(flank(0.309,0.013,0.011,0.395,0.0,315),iron)
+upright_7_2 = metalPart(face(box(0.011,0.012,0.244) | move(0.077,0.397,0),315),edge)
+cross_7_2 = metalPart(flank(0.309,0.013,0.011,0.395,0.062,315),iron)
+
+# Shoulder shields and polar hatch with yellow trefoil
+shield_0_0 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),0-45) | rot(0, 0, 0),rgb(48, 48, 45))
+shield_0_1 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),45-45) | rot(0, 0, 0),rgb(116, 114, 107))
+shield_0_2 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),90-45) | rot(0, 0, 0),rgb(48, 48, 45))
+shield_0_3 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),135-45) | rot(0, 0, 0),rgb(116, 114, 107))
+shield_0_4 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),180-45) | rot(0, 0, 0),rgb(48, 48, 45))
+shield_0_5 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),225-45) | rot(0, 0, 0),rgb(116, 114, 107))
+shield_0_6 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),270-45) | rot(0, 0, 0),rgb(48, 48, 45))
+shield_0_7 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),315-45) | rot(0, 0, 0),rgb(116, 114, 107))
+bezel_0 = metalPart(revolve([(0, 0.394), (0.177, 0.394), (0.158, 0.41), (0.121, 0.417), (0.109, 0.421), (0, 0.421)],segs=12) | rot(0, 0, 0),edge)
+seal_0 = hullPart(revolve([(0, 0.415), (0.104, 0.415), (0.099, 0.423), (0, 0.423)],segs=12) | rot(0, 0, 0),seam)
+foil_0_0 = markingPart(extrude2d([(0.016,-0.009),(0.083,-0.048),(0.096,0),(0.083,0.048),(0.016,0.009)],0.421,0.426) | rot(0, 0, 90) | rot(0, 0, 0),rgb(222, 192, 9))
+foil_0_1 = markingPart(extrude2d([(0.016,-0.009),(0.083,-0.048),(0.096,0),(0.083,0.048),(0.016,0.009)],0.421,0.426) | rot(0, 0, 210) | rot(0, 0, 0),rgb(222, 192, 9))
+foil_0_2 = markingPart(extrude2d([(0.016,-0.009),(0.083,-0.048),(0.096,0),(0.083,0.048),(0.016,0.009)],0.421,0.426) | rot(0, 0, 330) | rot(0, 0, 0),rgb(222, 192, 9))
+pin_0 = markingPart(cyl(0.014,0.035,segs=8,z0=0.419) | rot(0, 0, 0),rgb(234, 198, 10))
+
+# Shoulder shields and polar hatch with yellow trefoil
+shield_1_0 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),0) | rot(180, 0, 0),rgb(116, 114, 107))
+shield_1_1 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),45) | rot(180, 0, 0),rgb(48, 48, 45))
+shield_1_2 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),90) | rot(180, 0, 0),rgb(116, 114, 107))
+shield_1_3 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),135) | rot(180, 0, 0),rgb(48, 48, 45))
+shield_1_4 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),180) | rot(180, 0, 0),rgb(116, 114, 107))
+shield_1_5 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),225) | rot(180, 0, 0),rgb(48, 48, 45))
+shield_1_6 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),270) | rot(180, 0, 0),rgb(116, 114, 107))
+shield_1_7 = trimPart(face(loft([
+    (0.152,[(-0.149,0.372),(0.149,0.372),(0.149,0.395),(-0.149,0.395)]),
+    (0.359,[(-0.092,0.229),(0.092,0.229),(0.092,0.256),(-0.092,0.256)])
+]),315) | rot(180, 0, 0),rgb(48, 48, 45))
+bezel_1 = metalPart(revolve([(0, 0.394), (0.177, 0.394), (0.158, 0.41), (0.121, 0.417), (0.109, 0.421), (0, 0.421)],segs=12) | rot(180, 0, 0),edge)
+seal_1 = hullPart(revolve([(0, 0.415), (0.104, 0.415), (0.099, 0.423), (0, 0.423)],segs=12) | rot(180, 0, 0),seam)
+foil_1_0 = markingPart(extrude2d([(0.016,-0.009),(0.083,-0.048),(0.096,0),(0.083,0.048),(0.016,0.009)],0.421,0.426) | rot(0, 0, 90) | rot(180, 0, 0),rgb(222, 192, 9))
+foil_1_1 = markingPart(extrude2d([(0.016,-0.009),(0.083,-0.048),(0.096,0),(0.083,0.048),(0.016,0.009)],0.421,0.426) | rot(0, 0, 210) | rot(180, 0, 0),rgb(222, 192, 9))
+foil_1_2 = markingPart(extrude2d([(0.016,-0.009),(0.083,-0.048),(0.096,0),(0.083,0.048),(0.016,0.009)],0.421,0.426) | rot(0, 0, 330) | rot(180, 0, 0),rgb(222, 192, 9))
+pin_1 = markingPart(cyl(0.014,0.035,segs=8,z0=0.419) | rot(180, 0, 0),rgb(234, 198, 10))

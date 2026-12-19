@@ -1,0 +1,123 @@
+# wep02 | Over-under autocannon
+# Author in thousandths of a native unit, right / up / nose.
+# X rotation maps (x,y,z) to Sculta (x,-z,y) before GLB export.
+def rgb(r,g,b) = (r/255,g/255,b/255)
+# Common part finish. Rotate about the native origin and unwrap every separate solid.
+def finish(p,role,tint,m=0.44) = p | rot(90,0,0) | scale(0.001,0.001,0.001) | mat(role,color=tint,metallic=m,roughness=0.39) | unwrap() | pivot((0,0,0))
+def slab(w,h,z0,z1,c) = extrude2d(octagon(w/2,-h/2,h/2,c),z0,z1)
+def octagon(a,b,t,c) = [(-a+c,b),(a-c,b),(a,b+c),(a,t-c),(a-c,t),(-a+c,t),(-a,t-c),(-a,b+c)]
+# Chamfered muzzle plate with a polygonal hole for the liner
+def socket(w,a,b,r,n) = extrude2d(octagon(w/2,-w/2,w/2,4),a,b,holes=[[(r*cos(2*pi*i/n),r*sin(2*pi*i/n)) for i in range(n)]])
+# Repeat the first profile point for a through ring. An open profile forms a solid or a blind bore.
+def spin(profile,h,n=12) = revolve(profile,segs=n) | move(0,h,0) | smooth(38)
+
+# sRGB palette
+shadow = rgb(19,20,20)
+bore = rgb(9,10,11)
+base = rgb(41, 48, 38)
+panel = rgb(55, 63, 50)
+edge = rgb(81, 90, 77)
+bronze = rgb(109, 78, 58)
+oxide = rgb(47, 37, 28)
+jade = rgb(62, 114, 103)
+
+# Tapered tail and receiver. The last collar stands proud of the side plates.
+front = 150
+def shellRing(w,t,a) = [(-w+3,0),(w-3,0),(w,3),(a,t-3),(a-3,t),(-a+3,t),(-a,t-3),(-w,3)]
+def cheek(p) = p | rot(0,0,8.55) | move(75.2,0,front-130)
+receiver = finish(loft([(front-330,shellRing(57,65,57.5)),(front-260,shellRing(76.7,131.5,57.3)),
+    (front-18,shellRing(76.7,131.5,57.3)),(front-14,shellRing(73,128,55))]),"hull",base)
+joint = finish(loft([(front-21,shellRing(72,128,54)),(front-6,shellRing(72,128,54))]) | move(0,0.4,0),"metal",shadow,0.72)
+face = finish(loft([(front-12,shellRing(77.4,131.8,58.5)),(front-3,shellRing(77.4,131.8,58.5)),(front,shellRing(74,129,56))]) | move(0,0.1,0),"trim",panel)
+
+# Sloping rear cassette and underside mounting shoe
+def cap(p) = p | rot(-43.3,0,0) | move(0,115,front-313)
+cassette = finish(cap(loft([(-22,octagon(49,-29,-4,4)),(22,octagon(49,-29,-4,4))])),"trim",panel)
+capRim = finish(cap(slab(78,12,-21,21,3) | move(0,-5,0)),"metal",edge,0.72)
+capInsert = finish(cap(slab(66,4,-17,16,1)),"trim",shadow)
+rearDoor = finish(slab(96,53,front-332,front-324,8) | move(0,33,0),"trim",panel)
+shoe = finish(slab(96,7,front-279,front-49,2) | move(0,3,0),"metal",shadow,0.72)
+skidR = finish(box(16,9,207,at=(33,3.6,front-163)),"metal",edge,0.72)
+skidL = finish(box(16,9,207,at=(33,3.6,front-163)) | scale(-1,1,1),"metal",edge,0.72)
+sillR = finish(cheek(box(5,12,241,at=(0,12,-7))),"trim",panel)
+sillL = finish(cheek(box(5,12,241,at=(0,12,-7))) | scale(-1,1,1),"trim",panel)
+shoulderR = finish(cheek(box(6,14,238,at=(0,117,-7))),"trim",panel)
+shoulderL = finish(cheek(box(6,14,238,at=(0,117,-7))) | scale(-1,1,1),"trim",panel)
+
+# Recessed dorsal cooling bank with individual transverse fins
+ventBed = finish(slab(90,6,front-249,front-27,2) | move(0,129,0),"metal",shadow,0.72)
+ventEdgeR = finish(slab(9,7,front-250,front-25,2) | move(47,129,0),"metal",edge,0.72)
+ventEdgeL = finish(slab(9,7,front-250,front-25,2) | move(47,129,0) | scale(-1,1,1),"metal",edge,0.72)
+fin1 = finish(box(78,4,11,at=(0,131,front-238)),"trim",edge)
+fin2 = finish(box(78,4,11,at=(0,131,front-214)),"trim",panel)
+fin3 = finish(box(78,4,11,at=(0,131,front-190)),"trim",panel)
+fin4 = finish(box(78,4,11,at=(0,131,front-166)),"trim",edge)
+fin5 = finish(box(78,4,11,at=(0,131,front-142)),"trim",panel)
+fin6 = finish(box(78,4,11,at=(0,131,front-118)),"trim",panel)
+fin7 = finish(box(78,4,11,at=(0,131,front-94)),"trim",edge)
+fin8 = finish(box(78,4,11,at=(0,131,front-70)),"trim",panel)
+fin9 = finish(box(78,4,11,at=(0,131,front-46)),"trim",panel)
+
+# Rear inspection glass and intake
+gauge = finish(cap(box(56,3,23,at=(0,1,0))),"glass",jade)
+backSlot0 = finish(box(73,5,4,at=(0,18,-181)),"metal",shadow,0.72)
+backSlot1 = finish(box(73,5,4,at=(0,28,-181)),"metal",shadow,0.72)
+backSlot2 = finish(box(73,5,4,at=(0,38,-181)),"metal",shadow,0.72)
+backSlot3 = finish(box(73,5,4,at=(0,48,-181)),"metal",shadow,0.72)
+
+# Sloping access doors, paired copper feeds and panel clamps
+accessR = finish(cheek(slab(5,87,-121,109,2) | move(0,66,0)),"trim",panel)
+accessL = finish(cheek(slab(5,87,-121,109,2) | move(0,66,0)) | scale(-1,1,1),"trim",panel)
+trenchR = finish(cheek(box(4,37,181,at=(2,46,-21))),"metal",shadow,0.72)
+trenchL = finish(cheek(box(4,37,181,at=(2,46,-21))) | scale(-1,1,1),"metal",shadow,0.72)
+line0R = finish(cheek(cyl(4,143,segs=8,at=(2.7,39,-8))),"metal",bronze,0.72)
+line0L = finish(cheek(cyl(4,143,segs=8,at=(2.7,39,-8))) | scale(-1,1,1),"metal",bronze,0.72)
+line1R = finish(cheek(cyl(4,143,segs=8,at=(2.7,53,-32))),"metal",bronze,0.72)
+line1L = finish(cheek(cyl(4,143,segs=8,at=(2.7,53,-32))) | scale(-1,1,1),"metal",bronze,0.72)
+lug0R = finish(cheek(box(6,33,30,at=(2,89,-95))),"trim",base)
+lug0L = finish(cheek(box(6,33,30,at=(2,89,-95))) | scale(-1,1,1),"trim",base)
+lock0R = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,-95))),"metal",edge,0.72)
+lock0L = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,-95))) | scale(-1,1,1),"metal",edge,0.72)
+lug1R = finish(cheek(box(6,33,30,at=(2,89,-38))),"trim",base)
+lug1L = finish(cheek(box(6,33,30,at=(2,89,-38))) | scale(-1,1,1),"trim",base)
+lock1R = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,-38))),"metal",edge,0.72)
+lock1L = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,-38))) | scale(-1,1,1),"metal",edge,0.72)
+lug2R = finish(cheek(box(6,33,30,at=(2,89,19))),"trim",base)
+lug2L = finish(cheek(box(6,33,30,at=(2,89,19))) | scale(-1,1,1),"trim",base)
+lock2R = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,19))),"metal",edge,0.72)
+lock2L = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,19))) | scale(-1,1,1),"metal",edge,0.72)
+lug3R = finish(cheek(box(6,33,30,at=(2,89,76))),"trim",base)
+lug3L = finish(cheek(box(6,33,30,at=(2,89,76))) | scale(-1,1,1),"trim",base)
+lock3R = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,76))),"metal",edge,0.72)
+lock3L = finish(cheek(cyl(6,4,segs=6,axis=x,at=(4.8,89,76))) | scale(-1,1,1),"metal",edge,0.72)
+
+# Two square recoil jackets with copper liners and a common muzzle block
+lowerFeed = finish(slab(44,44,146,311,3) | move(0,44,0),"metal",bronze,0.72)
+lowerClamp0 = finish(slab(45,45,154,163,7) | move(0,44,0),"metal",edge,0.72)
+lowerClamp1 = finish(slab(45,45,187,196,7) | move(0,44,0),"metal",oxide,0.72)
+lowerClamp2 = finish(slab(45,45,290,299,7) | move(0,44,0),"metal",edge,0.72)
+upperFeed = finish(slab(44,44,146,311,3) | move(0,92.9,0),"metal",bronze,0.72)
+upperClamp0 = finish(slab(45,45,154,163,7) | move(0,92.9,0),"metal",edge,0.72)
+upperClamp1 = finish(slab(45,45,187,196,7) | move(0,92.9,0),"metal",oxide,0.72)
+upperClamp2 = finish(slab(45,45,290,299,7) | move(0,92.9,0),"metal",edge,0.72)
+shroud = finish(slab(57,107,303,445,3) | move(0,68.5,0),"hull",base)
+nosePlate = finish(slab(57.3,107.3,440,457,3) | move(0,68.5,0),"trim",panel)
+brace = finish(slab(58,108,304,316,7) | move(0,68.5,0),"metal",edge,0.72)
+brakeR = finish(slab(5,82,323,434,2) | move(27,68,0),"trim",panel)
+brakeL = finish(slab(5,82,323,434,2) | move(27,68,0) | scale(-1,1,1),"trim",panel)
+rib0R = finish(box(4,6,92,at=(29,39,379)),"metal",shadow,0.72)
+rib0L = finish(box(4,6,92,at=(29,39,379)) | scale(-1,1,1),"metal",shadow,0.72)
+rib1R = finish(box(4,6,92,at=(29,58,379)),"metal",shadow,0.72)
+rib1L = finish(box(4,6,92,at=(29,58,379)) | scale(-1,1,1),"metal",shadow,0.72)
+rib2R = finish(box(4,6,92,at=(29,77,379)),"metal",shadow,0.72)
+rib2L = finish(box(4,6,92,at=(29,77,379)) | scale(-1,1,1),"metal",shadow,0.72)
+rib3R = finish(box(4,6,92,at=(29,96,379)),"metal",shadow,0.72)
+rib3L = finish(box(4,6,92,at=(29,96,379)) | scale(-1,1,1),"metal",shadow,0.72)
+
+# Bored twin outlets, centred on the bottom and top weapon points
+lowerSocket = finish(socket(35,454,463,9.3,8) | move(0,44,0),"metal",oxide,0.72)
+lowerLip = finish(spin([(15,461.7),(16,464.7),(16,468.7),(14,470.7),(10.8,470.7),(8.8,468.7),(8.8,461.7),(15,461.7)],44,8),"metal",edge,0.72)
+lowerLiner = finish(spin([(9.8,455.7),(9.8,464.7),(8.3,464.7),(8.3,457.9)],44,8),"metal",bore,0.72)
+upperSocket = finish(socket(35,454,463,9.3,8) | move(0,92.9,0),"metal",oxide,0.72)
+upperLip = finish(spin([(15,461.7),(16,464.7),(16,468.7),(14,470.7),(10.8,470.7),(8.8,468.7),(8.8,461.7),(15,461.7)],92.9,8),"metal",edge,0.72)
+upperLiner = finish(spin([(9.8,455.7),(9.8,464.7),(8.3,464.7),(8.3,457.9)],92.9,8),"metal",bore,0.72)

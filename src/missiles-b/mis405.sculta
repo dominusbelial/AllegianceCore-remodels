@@ -1,0 +1,35 @@
+# MRR Lightning 1 & 2 • local Z is the shaft, turned to -Y for export.
+# The shaft and fins sit at distinct heights in the native model.
+def finish(m)=m | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def brass(m)=finish(m | mat("hull",color=(0.94,0.85,0.10),metallic=0.46,roughness=0.32))
+def steel(m)=finish(m | mat("metal",color=(0.34,0.35,0.34),metallic=0.72,roughness=0.29))
+def red(m)=finish(m | mat("trim",color=(0.86,0.104,0.09),metallic=0.24,roughness=0.39))
+def shaft(p)=revolve(p,segs=6) | scale(1,0.986,1) | move(0,0.0329,0)
+def joint(z,r,w)=shaft([(0,z-w),(r-0.01,z-w),(r,z-w+0.018),(r,z+w-0.018),(r-0.01,z+w),(0,z+w)])
+# Gold taper, turned shoulders and inset separation grooves.
+spindle=brass(shaft([(0,-5.54),(0.142,-5.54),(0.156,-5.44),(0.142,-3.31),(0.135,-3.265),(0.134,-3.17),(0.139,-3.13),(0.127,-1.65),(0.108,-1.59),(0,-1.59)]))
+forebody=brass(shaft([(0,-0.62),(0.108,-0.62),(0.12,-0.55),(0.093,3.0),(0.084,3.03),(0.084,3.11),(0.092,3.14),(0.067,6.52),(0.058,6.56),(0,6.56)]))
+aft_lock=steel(joint(-3.22,0.143,0.056))
+index_band=red(shaft([(0,-1.64),(0.119,-1.64),(0.134,-1.61),(0.129,-0.60),(0.116,-0.57),(0,-0.57)]))
+front_lock=steel(joint(3.07,0.095,0.052))
+ferrule=steel(joint(6.56,0.069,0.062))
+pin=brass(shaft([(0,6.57),(0.059,6.57),(0.066,6.64),(0.062,7.247),(0.044,7.279),(0,7.279)]))
+
+# Swept blades, ground edge and raised rail at the gold stripe.
+def foil(r)=[(0.11,-0.008),(0.151,-0.012),(r-0.052,-0.005),(r,-0.0018),(r,0.0018),(r-0.052,0.005),(0.151,0.012),(0.11,0.008)]
+def blade(a,b,t)=loft([(-5.581,foil(a)),(-5.54,foil(a+0.012)),(-3.466,foil(b)),(-3.431,foil(b-0.022))]) | rot(0,0,t) | move(0,0.019,0)
+east=red(blade(0.3657,1.024,0))
+west=red(blade(0.3657,1.024,180))
+north=red(blade(0.326,0.914,90))
+south=red(blade(0.326,0.914,270))
+def rail(t)=extrude2d([(0.095,-5.56),(0.151,-5.56),(0.161,-5.43),(0.152,-3.55),(0.14,-3.38),(0.095,-3.38)],-0.025,0.025) | rot(90,0,0) | rot(0,0,t) | move(0,0.019,0)
+east_root=brass(rail(0))
+west_root=brass(rail(180))
+north_root=brass(rail(90))
+south_root=brass(rail(270))
+
+# Centre the exit on the FX point, returning to the offset shaft inside the cuff.
+exit_z=-5.758122
+bell=steel(revolve([(0.092,exit_z),(0.103,exit_z),(0.105,-5.72),(0.103,-5.635),(0.104,-5.51),(0.064,-5.51),(0.058,-5.63),(0.092,exit_z)],segs=16) | smooth(38))
+throat=finish(revolve([(0.094,-5.744),(0.069,-5.615),(0.061,-5.57),(0,-5.57),(0,-5.63),(0.051,-5.63),(0.088,-5.744),(0.094,-5.744)],segs=16) | mat("exhaust",color=(1,1,1)))
+skirt=brass(shaft([(0.085,-5.59),(0.139,-5.59),(0.154,-5.55),(0.154,-5.46),(0.134,-5.43),(0.085,-5.59)]))

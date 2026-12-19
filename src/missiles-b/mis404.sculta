@@ -1,0 +1,42 @@
+# Kinetic Torpedo • cylinder axis is native Y. Sculta Z exports directly to Y.
+# Coordinates of the two lamps follow U=.62 mirrored across native Z=0.
+def part(m,role,c,k=0.45,r=0.37)=m | mat(role,color=c,metallic=k,roughness=r) | unwrap() | pivot((0,0,0))
+def silver(m)=part(m,"hull",(0.675,0.68,0.681),0.58,0.3)
+def dark(m)=part(m,"trim",(0.25,0.268,0.28))
+def steel(m)=part(m,"metal",(0.43,0.45,0.463),0.78,0.31)
+def turn(p)=revolve(p,segs=16) | smooth(32)
+# Matched drums. Roll the outermost edges inward to stay inside R=.629139.
+def drum(s)=silver(turn([(0,0.227),(0.189,0.227),(0.2003,0.238),(0.2003,0.542),(0.196,0.553),(0.2,0.564),(0.2,0.594),(0.177,0.603),(0,0.603)]) | scale(1,1,s))
+upper_drum=drum(1)
+lower_drum=drum(-1)
+def rim(s)=steel(turn([(0.187,0.547),(0.2001,0.545),(0.2001,0.561),(0.187,0.547)]) | scale(1,1,s))
+upper_rim=rim(1)
+lower_rim=rim(-1)
+# The dark meridian across each cap becomes the seam of two keyed plates.
+def cap(s,t)=steel(extrude2d([(-0.156,0.005),(0.156,0.005),(0.144,0.06),(0.11,0.11),(0.06,0.144),(0,0.156),(-0.06,0.144),(-0.11,0.11),(-0.144,0.06)],0.6,0.609) | scale(1,t,s))
+top_a=cap(1,1)
+top_b=cap(1,-1)
+base_a=cap(-1,1)
+base_b=cap(-1,-1)
+def slot(s)=dark(box(0.305,0.012,0.009,at=(0,0,s*0.601)))
+top_key=slot(1)
+base_key=slot(-1)
+
+# Recessed central join, graphite sleeve and retaining rings.
+neck=steel(turn([(0,-0.234),(0.144,-0.234),(0.144,-0.024),(0.137,-0.015),(0.137,0.015),(0.144,0.024),(0.144,0.234),(0,0.234)]))
+seam=dark(cyl(0.141,0.034,segs=16) | smooth(32))
+def collar(s)=dark(turn([(0.136,0.198),(0.145,0.198),(0.154,0.213),(0.154,0.229),(0.136,0.198)]) | scale(1,1,s))
+upper_seal=collar(1)
+lower_seal=collar(-1)
+
+# Static paired indicators. No blinking lights or thrust points in this file.
+def panel(a)=dark(extrude2d([(-0.024,0.338),(0.024,0.338),(0.033,0.35),(0.033,0.511),(0.024,0.522),(-0.024,0.522),(-0.033,0.511),(-0.033,0.35)],-0.202,-0.189) | rot(90,0,0) | rot(0,0,a))
+def lamp(a,h,c,e)=cyl(0.018,0.01,segs=8) | rot(90,0,0) | move(0,0.200,h) | rot(0,0,a) | mat("glow",color=c,emissive=e,roughness=0.2) | unwrap() | pivot((0,0,0))
+front_panel=panel(-11.25)
+rear_panel=panel(-168.75)
+green=(0.19,0.86,0.33)
+red=(0.92,0.13,0.086)
+front_green=lamp(-11.25,0.477,green,(0.04,0.6,0.08))
+front_red=lamp(-11.25,0.388,red,(0.7,0.01,0.005))
+rear_green=lamp(-168.75,0.477,green,(0.04,0.6,0.08))
+rear_red=lamp(-168.75,0.388,red,(0.7,0.01,0.005))

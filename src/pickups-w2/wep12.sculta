@@ -1,0 +1,125 @@
+# PW SkyCap | short flared emitter
+# Dimensions in thousandths of a native unit. Draft in MDL axes, then
+# send (x,y,z) to Sculta (x,-z,y) to cancel the Y-up export rotation.
+def finish(m,role,tint,k)=m | mat(role,color=tint,metallic=k,roughness=0.38) | scale(0.001,0.001,0.001) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def casework(m)=finish(m,"hull",armor,0.46)
+def plate(m)=finish(m,"trim",panel,0.52)
+def steel(m)=finish(m,"metal",edge,0.74)
+def recess(m)=finish(m,"metal",shadow,0.31)
+def brace(m)=finish(m,"trim",iron,0.59)
+
+armor = (0.195, 0.184, 0.115)
+panel = (0.255, 0.25, 0.19)
+edge = (0.3490, 0.3451, 0.2941)
+shadow = (0.0431, 0.0392, 0.0275)
+iron = (0.1333, 0.1216, 0.0784)
+
+# Clipped rectangular sections and hardware
+def cham(w,h,b)=[(-w+b,-h),(w-b,-h),(w,-h+b),(w,h-b),(w-b,h),(-w+b,h),(-w,h-b),(-w,-h+b)]
+def blank(a,w,h,b,d,u,v,c)=loft([(a,cham(w,h,b)),(d,cham(u,v,c))])
+def slab(w,h,b,a,d)=extrude2d(cham(w,h,b),a,d)
+def stud(r,a,d,n=8)=cyl(r,d-a,segs=n,z0=a)
+
+# Static indicators sampled from the equipment atlas
+def lamp(m,c)=m | mat("glow",color=c,emissive=c,roughness=0.29) | scale(0.001,0.001,0.001) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def signal(m)=lamp(m,(0.87,0.24,0.015))
+def cyan(m)=lamp(m,(0.01,0.61,0.68))
+def side(m,s,x,y,z,a)=m | rot(0,90*s,0) | rot(0,0,a*s) | move(x*s-0.8,y,z)
+
+# Receiver from horizontal stations. Negative section ordinate is forward.
+def deck(w,t,r,b,f,c)=[(-w,-f+c),(-w,b),(-t,r),(t,r),(w,b),(w,-f+c),(w-c,-f),(-w+c,-f)]
+heel = deck(154,79,202.2,76.8,180.3,8)
+belt = deck(159,83,207.2,76.8,184.3,9)
+crown = deck(84,77,78.8,70.8,184.3,9)
+receiver = casework(loft([(0,heel),(6,belt),(180,belt),(310,crown)]) | rot(-90,0,0) | move(-0.8,0,0))
+def hatch(m)=m | rot(-45,0,0) | move(0,236,-151.2)
+hatchFrame = brace(hatch(blank(-57,70,9,5,53,70,9,5) | move(0,5,0)))
+hatchCover = plate(hatch(blank(-37,48,8,4,31,48,8,4) | move(0,31,0)))
+hatchSeat = recess(hatch(blank(-48,57,14,5,48,57,14,5) | move(0,16,0)))
+def copper(m)=finish(m,"metal",(0.39,0.114,0.053),0.51)
+terminal0 = copper(hatch(box(72,7,9) | move(0,38,-19)))
+terminal1 = copper(hatch(box(72,7,9) | move(0,38,0)))
+terminal2 = copper(hatch(box(72,7,9) | move(0,38,19)))
+
+# Dorsal service panel and underside mounting runners
+lid = brace(slab(68,115,17,-3,6) | rot(90,0,0) | move(0,310,49))
+comb0 = plate(box(115,6,29) | move(0,312,-17))
+comb1 = plate(box(115,6,29) | move(0,312,27))
+comb2 = plate(box(115,6,29) | move(0,312,71))
+comb3 = plate(box(115,6,29) | move(0,312,115))
+skid0 = brace(slab(15,124,9,-3,5) | rot(90,0,0) | move(-67,3,48))
+skid2 = brace(slab(15,124,9,-3,5) | rot(90,0,0) | move(67,3,48))
+
+# Rear power interface
+rearPlate = plate(slab(71,72,14,-208.1,-201.2) | move(0,92,0))
+socket = recess(slab(55,44,11,-211.2,-204.2) | move(0,96,0))
+contact0 = brace(box(88,13,8) | move(0,72,-208.1))
+contact1 = brace(box(88,13,8) | move(0,96,-208.1))
+contact2 = brace(box(88,13,8) | move(0,120,-208.1))
+stripe = lamp(box(102,12,6) | move(0,35,-209.5),(0.75,0.65,0.29))
+power = lamp(stud(6,-212.7,-208.2) | move(38,96,0),(0.13,0.71,0.07))
+
+# Flank access plates and the native colour cues
+doorL = brace(side(extrude2d([(-110,-55),(110,-55),(110,6),(43,55),(-110,55)],-3,2),-1,159,89,44,0))
+doorR = brace(side(extrude2d([(-110,-55),(110,-55),(110,6),(43,55),(-110,55)],-3,2),1,159,89,44,0))
+socketRingL = steel(side(stud(34,-3,4,12),-1,158.5,106,133,0))
+socketRingR = steel(side(stud(34,-3,4,12),1,158.5,106,133,0))
+redL = signal(side(stud(20,3,5.7,10),-1,158.5,106,133,0))
+redR = signal(side(stud(20,3,5.7,10),1,158.5,106,133,0))
+blue0L = cyan(side(box(102,7,6),-1,160.5,60,1,0))
+blue0R = cyan(side(box(102,7,6),1,160.5,60,1,0))
+blue1L = cyan(side(box(102,7,6),-1,160.5,81,1,0))
+blue1R = cyan(side(box(102,7,6),1,160.5,81,1,0))
+reinforcement0L = plate(side(box(210,9,7),-1,140,213,50,30.5))
+reinforcement0R = plate(side(box(210,9,7),1,140,213,50,30.5))
+reinforcement1L = plate(side(box(210,9,7),-1,121,245,50,30.5))
+reinforcement1R = plate(side(box(210,9,7),1,121,245,50,30.5))
+reinforcement2L = plate(side(box(210,9,7),-1,102,277,50,30.5))
+reinforcement2R = plate(side(box(210,9,7),1,102,277,50,30.5))
+
+# Squared trunnion, taper and jacket
+def barrel(m)=m | move(0,140,0)
+spigot = plate(barrel(blank(176,60,61,5,248,76,80,10)))
+base = casework(barrel(slab(75,80,10,241,337)))
+band0 = steel(barrel(slab(77,82,10,245,259)))
+band1 = steel(barrel(slab(77,82,10,318,332)))
+flare = brace(barrel(blank(332,48,48,7,397,73,73,9)))
+brake = casework(barrel(blank(395,73,73,9,591,46,46,7)))
+
+# Four graduated orange bars on each of the tapered faces
+band0_0 = signal(barrel(box(96,9,24) | rot(7.85,0,0) | move(0,69.4, 421) | rot(0,0,0)))
+band0_1 = signal(barrel(box(84,9,22) | rot(7.85,0,0) | move(0,63.2, 466) | rot(0,0,0)))
+band0_2 = signal(barrel(box(72,9,20) | rot(7.85,0,0) | move(0,57.0, 511) | rot(0,0,0)))
+band0_3 = signal(barrel(box(60,9,18) | rot(7.85,0,0) | move(0,50.8, 556) | rot(0,0,0)))
+band1_0 = signal(barrel(box(96,9,24) | rot(7.85,0,0) | move(0,69.4, 421) | rot(0,0,90)))
+band1_1 = signal(barrel(box(84,9,22) | rot(7.85,0,0) | move(0,63.2, 466) | rot(0,0,90)))
+band1_2 = signal(barrel(box(72,9,20) | rot(7.85,0,0) | move(0,57.0, 511) | rot(0,0,90)))
+band1_3 = signal(barrel(box(60,9,18) | rot(7.85,0,0) | move(0,50.8, 556) | rot(0,0,90)))
+band2_0 = signal(barrel(box(96,9,24) | rot(7.85,0,0) | move(0,69.4, 421) | rot(0,0,180)))
+band2_1 = signal(barrel(box(84,9,22) | rot(7.85,0,0) | move(0,63.2, 466) | rot(0,0,180)))
+band2_2 = signal(barrel(box(72,9,20) | rot(7.85,0,0) | move(0,57.0, 511) | rot(0,0,180)))
+band2_3 = signal(barrel(box(60,9,18) | rot(7.85,0,0) | move(0,50.8, 556) | rot(0,0,180)))
+band3_0 = signal(barrel(box(96,9,24) | rot(7.85,0,0) | move(0,69.4, 421) | rot(0,0,270)))
+band3_1 = signal(barrel(box(84,9,22) | rot(7.85,0,0) | move(0,63.2, 466) | rot(0,0,270)))
+band3_2 = signal(barrel(box(72,9,20) | rot(7.85,0,0) | move(0,57.0, 511) | rot(0,0,270)))
+band3_3 = signal(barrel(box(60,9,18) | rot(7.85,0,0) | move(0,50.8, 556) | rot(0,0,270)))
+
+# Square muzzle with real circular aperture and a stepped dark liner
+def muzzle(m)=m | move(-1.249,139.544,0)
+face = steel(muzzle(extrude2d(cham(43,43,8),588,618.2,holes=[[( 19*cos(i*pi/6),19*sin(i*pi/6)) for i in range(12)]])))
+liner = recess(muzzle(revolve([(0, 590), (20, 590), (20, 617.2), (13, 617.2), (12, 595), (0, 595)],segs=12)))
+lip = brace(muzzle(revolve([(25, 615.2), (24, 618.6), (12, 618.6), (12, 615.2), (25, 615.2)],segs=12)))
+
+# Side catches, retaining screws and the heat sink between the square bands
+catchL = plate(side(slab(46,16,5,-4,2),-1,161,117,4,0))
+catchR = plate(side(slab(46,16,5,-4,2),1,161,117,4,0))
+boltLA = steel(side(stud(7,-4,2,6),-1,162,117,36,0))
+boltRA = steel(side(stud(7,-4,2,6),1,162,117,36,0))
+boltLB = steel(side(stud(7,-4,2,6),-1,162,117,-28,0))
+boltRB = steel(side(stud(7,-4,2,6),1,162,117,-28,0))
+ledgeL = steel(side(box(217,7,7),-1,160,29,45,0))
+ledgeR = steel(side(box(217,7,7),1,160,29,45,0))
+sinkA = brace(barrel(slab(77,82,11,268,277)))
+sinkB = brace(barrel(slab(77,82,11,284,293)))
+sinkC = brace(barrel(slab(77,82,11,300,309)))
+seat = brace(barrel(slab(70,71,9,183,204)))

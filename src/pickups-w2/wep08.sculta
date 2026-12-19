@@ -1,0 +1,93 @@
+# PE Vul Can / Mini-Gun | angular drive and jacketed barrel
+# Dimensions in thousandths of a native unit. Draft in MDL axes, then
+# send (x,y,z) to Sculta (x,-z,y) to cancel the Y-up export rotation.
+def finish(m,role,tint,k)=m | mat(role,color=tint,metallic=k,roughness=0.38) | scale(0.001,0.001,0.001) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def casework(m)=finish(m,"hull",armor,0.46)
+def plate(m)=finish(m,"trim",panel,0.52)
+def steel(m)=finish(m,"metal",edge,0.74)
+def recess(m)=finish(m,"metal",shadow,0.31)
+def brace(m)=finish(m,"trim",iron,0.59)
+
+armor = (0.7490, 0.7569, 0.7647)
+panel = (0.8275, 0.8392, 0.8471)
+edge = (0.9020, 0.9059, 0.9059)
+shadow = (0.2078, 0.2196, 0.2314)
+iron = (0.4706, 0.4902, 0.5059)
+
+# Clipped rectangular sections and hardware
+def cham(w,h,b)=[(-w+b,-h),(w-b,-h),(w,-h+b),(w,h-b),(w-b,h),(-w+b,h),(-w,h-b),(-w,-h+b)]
+def blank(a,w,h,b,d,u,v,c)=loft([(a,cham(w,h,b)),(d,cham(u,v,c))])
+def slab(w,h,b,a,d)=extrude2d(cham(w,h,b),a,d)
+def stud(r,a,d,n=8)=cyl(r,d-a,segs=n,z0=a)
+
+# Untextured reference. Neutral titanium, dark socket inserts.
+axis = 111.112
+def spin(p,n)=revolve(p,segs=n) | move(0,axis,0)
+def facet(m,a)=m | rot(0,0,a) | move(0,axis,0)
+
+# Broad faceted breech with swept shoulders and a truncated rear drive
+def shoulder(w,h,t)=[(-w,0),(-t,-h),(t,-h),(w,0),(t,h),(-t,h)]
+cradle = casework(loft([(-190,shoulder(110,5,101)),(-114,shoulder(154,111,66)),(0,shoulder(219,111,132)),(114,shoulder(154,111,66)),(190,shoulder(110,5,101))]) | move(0,axis,0))
+breech = plate(blank(-237,50,43,7,-123,73,62,11) | move(0,axis,0))
+plug = brace(slab(38,31,8,-237.3,-229) | move(0,axis,0))
+coupler = steel(spin([(26, -237.4), (28, -233), (28, -231), (15, -231), (15, -237.4), (26, -237.4)],10))
+saddle0 = brace(facet(slab(61,95,17,-5,3) | rot(90,0,0) | move(0,107.4,0),0))
+vent0_0 = steel(facet(box(104,6,13) | move(0,109.8,-68),0))
+vent0_1 = steel(facet(box(104,6,13) | move(0,109.8,-41),0))
+vent0_2 = steel(facet(box(104,6,13) | move(0,109.8,-14),0))
+vent0_3 = steel(facet(box(104,6,13) | move(0,109.8,13),0))
+vent0_4 = steel(facet(box(104,6,13) | move(0,109.8,40),0))
+vent0_5 = steel(facet(box(104,6,13) | move(0,109.8,67),0))
+saddle180 = brace(facet(slab(61,95,17,-5,3) | rot(90,0,0) | move(0,107.4,0),180))
+vent180_0 = steel(facet(box(104,6,13) | move(0,109.8,-68),180))
+vent180_1 = steel(facet(box(104,6,13) | move(0,109.8,-41),180))
+vent180_2 = steel(facet(box(104,6,13) | move(0,109.8,-14),180))
+vent180_3 = steel(facet(box(104,6,13) | move(0,109.8,13),180))
+vent180_4 = steel(facet(box(104,6,13) | move(0,109.8,40),180))
+vent180_5 = steel(facet(box(104,6,13) | move(0,109.8,67),180))
+hub180 = brace(facet(stud(32,170,204,10) | rot(-90,0,0),90))
+hubCap180 = steel(facet(stud(19,202,211,8) | rot(-90,0,0),90))
+hub0 = brace(facet(stud(32,170,204,10) | rot(-90,0,0),-90))
+hubCap0 = steel(facet(stud(19,202,211,8) | rot(-90,0,0),-90))
+
+# Flattened six-sided jacket. Independent upper and lower grilles
+def jacket(p)=revolve(p,segs=6) | scale(1,0.63,1) | move(0,axis,0)
+mantle0 = brace(jacket([(0, 147), (68, 147), (139, 237), (139, 250), (0, 250)]))
+mantle1 = casework(jacket([(0, 244), (136, 244), (136, 574), (0, 574)]))
+mantle2 = brace(jacket([(0, 566), (139, 566), (139, 579), (72, 653), (0, 653)]))
+clamp0 = steel(jacket([(0, 239), (135, 239), (140, 246), (140, 269), (134, 276), (0, 276)]))
+clamp1 = steel(jacket([(0, 534), (135, 534), (140, 541), (140, 564), (134, 571), (0, 571)]))
+channel0 = recess(facet(slab(46,123,11,-3,4) | rot(90,0,0) | move(0,74,404),0))
+slat0_0 = plate(facet(box(81,5,16) | move(0,77,303),0))
+slat0_1 = plate(facet(box(81,5,16) | move(0,77,332),0))
+slat0_2 = plate(facet(box(81,5,16) | move(0,77,361),0))
+slat0_3 = plate(facet(box(81,5,16) | move(0,77,390),0))
+slat0_4 = plate(facet(box(81,5,16) | move(0,77,419),0))
+slat0_5 = plate(facet(box(81,5,16) | move(0,77,448),0))
+slat0_6 = plate(facet(box(81,5,16) | move(0,77,477),0))
+slat0_7 = plate(facet(box(81,5,16) | move(0,77,506),0))
+shield0_0 = plate(facet(slab(34,124,12,-4,3) | rot(90,0,0) | rot(0,0,-47) | move(102,38,405),0))
+shield0_2 = plate(facet(slab(34,124,12,-4,3) | rot(90,0,0) | rot(0,0,47) | move(-102,38,405),0))
+channel180 = recess(facet(slab(46,123,11,-3,4) | rot(90,0,0) | move(0,74,404),180))
+slat180_0 = plate(facet(box(81,5,16) | move(0,77,303),180))
+slat180_1 = plate(facet(box(81,5,16) | move(0,77,332),180))
+slat180_2 = plate(facet(box(81,5,16) | move(0,77,361),180))
+slat180_3 = plate(facet(box(81,5,16) | move(0,77,390),180))
+slat180_4 = plate(facet(box(81,5,16) | move(0,77,419),180))
+slat180_5 = plate(facet(box(81,5,16) | move(0,77,448),180))
+slat180_6 = plate(facet(box(81,5,16) | move(0,77,477),180))
+slat180_7 = plate(facet(box(81,5,16) | move(0,77,506),180))
+shield180_0 = plate(facet(slab(34,124,12,-4,3) | rot(90,0,0) | rot(0,0,-47) | move(102,38,405),180))
+shield180_2 = plate(facet(slab(34,124,12,-4,3) | rot(90,0,0) | rot(0,0,47) | move(-102,38,405),180))
+
+# Tapered barrel, compression collars and conical bored muzzle
+barrel = plate(spin([(0, 638), (59, 638), (62, 653), (24, 985), (24, 997), (0, 997)],6))
+strap0 = brace(spin([(0, 654), (59, 654), (64, 657), (63, 670), (58, 673), (0, 673)],6))
+strap1 = brace(spin([(0, 682), (55, 682), (60, 685), (59, 698), (54, 701), (0, 701)],6))
+strap2 = brace(spin([(0, 784), (44, 784), (49, 787), (48, 800), (43, 803), (0, 803)],6))
+strap3 = brace(spin([(0, 915), (29, 915), (34, 918), (33, 931), (28, 934), (0, 934)],6))
+strap4 = brace(spin([(0, 959), (24, 959), (29, 962), (28, 975), (23, 978), (0, 978)],6))
+brake = casework(spin([(0, 982), (23, 982), (52, 1087), (22, 1184), (15, 1184), (15, 1131), (0, 1131)],12))
+rim = steel(spin([(0, 1069), (46, 1069), (53, 1081), (53, 1094), (47, 1104), (0, 1104)],12))
+sleeve = recess(spin([(0, 1128), (16, 1128), (16, 1183), (12, 1183), (12, 1135), (0, 1135)],12))
+flash = brace(spin([(29, 1158), (29, 1167), (23, 1184.5), (16, 1184.5), (16, 1160), (29, 1158)],12))

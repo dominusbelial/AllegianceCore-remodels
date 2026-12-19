@@ -1,0 +1,77 @@
+# ACS41 • double-sided mine cassette
+# EMP, pack and proximity use the very same acs41bmp pixels. One palette for all.
+
+# Authoring frame (x, y, z) = native (X, -Z, Y). All dimensions in native units.
+def palette(m,c,role="hull",k=.34,r=.42) = m | mat(role,color=c,metallic=k,roughness=r) | unwrap() | pivot((0,0,0))
+def light(m,c,e) = m | mat("glow",color=c,emissive=e,roughness=.22) | unwrap() | pivot((0,0,0))
+
+alloy = (.61,.62,.61)
+shadow = (.53,.55,.55)
+frame = (.30,.32,.30)
+edge = (.47,.49,.46)
+seal = (.135,.14,.13)
+yellow = (.92,.75,.08)
+hot = (.99,.72,.06)
+cold = (.03,.84,.73)
+
+# Narrow exposed seam backing under individually relieved sectors.
+casework = palette(revolve([(0,-.26),(.85,-.26),(2.52,-.018),(2.65,0),(2.52,.018),(.85,.26),(0,.26)],segs=8),frame)
+def plate(a,f,c) = palette(loft([(-.024,[(.78,-.29),(2.36,-.95),(2.399,-.90),(2.399,.90),(2.36,.95),(.78,.29)]),(.022,[(.81,-.28),(2.34,-.92),(2.37,-.89),(2.37,.89),(2.34,.92),(.81,.28)])]) | rot(0,9.35,0) | move(0,0,.389) | rot(0,0,a) | scale(1,1,f),c)
+upper_0 = plate(22.5,1,alloy)
+upper_1 = plate(67.5,1,shadow)
+upper_2 = plate(112.5,1,alloy)
+upper_3 = plate(157.5,1,shadow)
+upper_4 = plate(202.5,1,alloy)
+upper_5 = plate(247.5,1,shadow)
+upper_6 = plate(292.5,1,alloy)
+upper_7 = plate(337.5,1,shadow)
+lower_0 = plate(22.5,-1,alloy)
+lower_1 = plate(67.5,-1,shadow)
+lower_2 = plate(112.5,-1,alloy)
+lower_3 = plate(157.5,-1,shadow)
+lower_4 = plate(202.5,-1,alloy)
+lower_5 = plate(247.5,-1,shadow)
+lower_6 = plate(292.5,-1,alloy)
+lower_7 = plate(337.5,-1,shadow)
+
+# Octagonal fuse turrets, retaining rings and two differently keyed status lenses.
+drum = palette(revolve([(0,-.747),(.492,-.747),(.871,-.258),(.871,.258),(.492,.747),(0,.747)],segs=8),frame,"metal")
+def lock(f) = palette(revolve([(.72,.364),(.79,.346),(.794,.377),(.736,.45),(.681,.449),(.72,.364)],segs=8) | scale(1,1,f),edge,"trim")
+def rim(f) = palette(revolve([(.311,.73),(.528,.69),(.50,.751),(.355,.813),(.311,.795),(.311,.73)],segs=12) | scale(1,1,f),seal,"metal")
+def lens(f) = revolve([(0,.734),(.337,.736),(.324,.808),(.19,.877),(0,.93)],segs=12) | smooth(46) | scale(1,1,f)
+key_a = lock(1)
+key_b = lock(-1)
+retainer_a = rim(1)
+retainer_b = rim(-1)
+amber = light(lens(1),hot,(.52,.24,.006))
+aqua = light(lens(-1),cold,(.002,.39,.31))
+
+# Printed trefoil, slot and red telltale positions from the two faces of acs41bmp.
+def on_face(m,a,f) = m | rot(0,9.35,0) | move(0,0,.389) | rot(0,0,a) | scale(1,1,f)
+def decal(m,a,f,c) = palette(on_face(m,a,f),c,"marking",.12)
+def trefoil(a,f,b) = decal(extrude2d([(.085,-.043),(.304,-.154),(.341,0),(.304,.154),(.085,.043)],.045,.066) | rot(0,0,b) | move(1.724,0,0),a,f,yellow)
+
+top_patch = decal(cyl(.394,.052,segs=12,at=(1.724,0,.022)),157.5,1,seal)
+top_hub = decal(cyl(.067,.022,segs=8,at=(1.724,0,.055)),157.5,1,yellow)
+top_ray_a = trefoil(157.5,1,0)
+top_ray_b = trefoil(157.5,1,120)
+top_ray_c = trefoil(157.5,1,240)
+top_slot = decal(box(.21,.705,.049,at=(2.047,0,.021)) | bevel(vertical,.045),247.5,1,seal)
+top_catch = palette(on_face(box(.29,.732,.052,at=(1.97,0,.027)) | bevel(vertical,.05),337.5,1),edge,"trim")
+top_inset = decal(box(.204,.64,.032,at=(1.97,0,.051)),337.5,1,seal)
+top_pin = light(on_face(cyl(.068,.043,segs=8,at=(1.97,-.16,.068)),337.5,1),(.89,.12,.065),(.34,.005,.001))
+
+base_patch = decal(cyl(.394,.052,segs=12,at=(1.724,0,.022)),22.5,-1,seal)
+base_hub = decal(cyl(.067,.022,segs=8,at=(1.724,0,.055)),22.5,-1,yellow)
+base_ray_a = trefoil(22.5,-1,0)
+base_ray_b = trefoil(22.5,-1,120)
+base_ray_c = trefoil(22.5,-1,240)
+base_slot = decal(box(.21,.705,.049,at=(2.047,0,.021)) | bevel(vertical,.045),292.5,-1,seal)
+base_catch = palette(on_face(box(.29,.732,.052,at=(1.97,0,.027)) | bevel(vertical,.05),202.5,-1),edge,"trim")
+base_inset = decal(box(.204,.64,.032,at=(1.97,0,.051)),202.5,-1,seal)
+base_pin = light(on_face(cyl(.068,.043,segs=8,at=(1.97,-.16,.068)),202.5,-1),(.89,.12,.065),(.34,.005,.001))
+
+# Small red interlock on each fuse bevel.
+def keyhole(f,a) = light(cyl(.045,.057,segs=8) | rot(0,54,0) | move(.598,0,.582) | rot(0,0,a) | scale(1,1,f),(.68,.088,.053),(.18,.008,.002))
+interlock_a = keyhole(1,247.5)
+interlock_b = keyhole(-1,157.5)

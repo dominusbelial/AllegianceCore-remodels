@@ -1,0 +1,43 @@
+{
+ "remodel": "work/bgrnd55.glb",
+ "native": "ref/bgrnd55.glb",
+ "fail": 0,
+ "warn": 0,
+ "results": [
+  {
+   "id": "B2 size",
+   "status": "PASS",
+   "message": "span change X -1.23% Y -0.59% Z -0.66% (limit 3%)"
+  },
+  {
+   "id": "C2 convex hulls",
+   "status": "PASS",
+   "message": "outside: remodel 0.0% of verts (max -0.0037 units) vs native 93.5% (max 0.0000); verts beyond native+tol: 0 (worst by 0.0000)"
+  },
+  {
+   "id": "C3 radius",
+   "status": "PASS",
+   "message": "max vertex radius 4.9767 vs collision R 5.0000 (native max 5.0000)"
+  },
+  {
+   "id": "C4 silhouette",
+   "status": "PASS",
+   "message": "worst view: covers 96.6% of native (>=95), adds 0.0% (<=5); front 97/0, back 97/0, left 98/0, right 98/0, top 97/0, bottom 97/0, iso 97/0, iso_rear 97/0"
+  },
+  {
+   "id": "G4 colour level",
+   "status": "PASS",
+   "message": "area-weighted brightness 0.242 vs native 0.247 (allowed 0.143-0.327); saturation 0.155 vs native 0.175 (max 0.295)"
+  },
+  {
+   "id": "E2 hygiene",
+   "status": "PASS",
+   "message": "finite: True; degenerate triangles: 0 of 4000"
+  },
+  {
+   "id": "F1 budget",
+   "status": "PASS",
+   "message": "4000 triangles, class asteroid (2000-8000)"
+  }
+ ]
+}

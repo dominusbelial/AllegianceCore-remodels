@@ -1,0 +1,83 @@
+# Dimensions in native XYZ. Rotate once to Sculta Z-up before GLB export.
+def part(m,role,c,k=0.38,r=0.43) = m | rot(90,0,0) | mat(role,color=c,metallic=k,roughness=r) | unwrap() | pivot((0,0,0))
+def lamp(m,c) = m | rot(90,0,0) | mat("glow",color=c,emissive=c) | unwrap() | pivot((0,0,0))
+def plate(w,h,t,b) = box(w,h,t) | bevel(vertical,b)
+
+# One shared prize. The fixed wepemt is internal to the telescoping joint.
+# A continuous passage leaves both the -Z record and the +Z checker ray open.
+alloy = (0.554,0.52,0.459)
+warm = (0.65,0.62,0.57)
+nickel = (0.764,0.739,0.674)
+shadow = (0.249,0.235,0.219)
+amber = (1,0.623,0.218)
+def hole(x,y,r) = [(x+r*cos(i*pi/4),y+r*sin(i*pi/4)) for i in range(8)]
+rear = [(-1.43,-0.786),(1.43,-0.786),(1.79,-0.431),(1.36,0.991),(-1.36,0.991),(-1.79,-0.431)]
+fore = [(-1.43,-0.429),(1.43,-0.429),(1.589,0.019),(1.308,1.357),(-1.308,1.357),(-1.589,0.019)]
+trunk = part(extrude2d(rear,-3.045,-0.085,holes=[hole(0,0,0.132)]),"hull",alloy)
+def crown(w,h) = [(-1.39,0.906),(1.39,0.906),(w,h),(-w,h)]
+lid = part(loft([(-3.042,crown(1.352,1.007)),(-0.084,crown(1.35,1.414))]),"trim",warm)
+drawer = part(extrude2d(fore,-0.154,1.668,holes=[hole(0,0,0.125)]),"hull",warm)
+# Sleeve ends precisely at z=0.
+bushing = part(revolve([(0.062,0),(0.145,0),(0.145,0.166),(0.062,0.166),(0.062,0)],segs=8),"metal",shadow)
+
+# Two rows of three countersunk sockets from the native end texture.
+def sockets(y) = [hole(i*0.681,y,0.222) for i in [-1,0,1]]
+face = part(extrude2d(fore,1.646,1.831,holes=[hole(0,0,0.116)]+sockets(0.365)+sockets(0.963)) | scale(0.995,0.997,1),"trim",alloy)
+def rim(x,y) = part(revolve([(0,1.642),(0.23,1.642),(0.251,1.841),(0.211,1.841),(0.145,1.685),(0,1.685)],segs=8) | move(x,y,0),"metal",(0.341,0.321,0.295))
+ring00 = rim(-0.681,0.365)
+ring01 = rim(-0.681,0.963)
+ring10 = rim(0,0.365)
+ring11 = rim(0,0.963)
+ring20 = rim(0.681,0.365)
+ring21 = rim(0.681,0.963)
+
+# The rear hatch surrounds a recessed grab handle.
+def hatch(w,h,t,b,y,z) = plate(w,h,t,b) | move(0,y,z)
+frame = part(hatch(2.673,1.461,0.065,0.211,0.099,-3.028) | cut(cyl(0.16,0.25,segs=8,at=(0,0,-3.03))),"metal",shadow)
+door = part(hatch(2.445,1.282,0.062,0.18,0.092,-3.038) | cut(cyl(0.175,0.26,segs=8,at=(0,0,-3.03))),"trim",alloy)
+grip = part(hatch(1.109,0.256,0.092,0.09,0.398,-3.037),"metal",shadow)
+handle = part(hatch(0.963,0.102,0.099,0.038,0.398,-3.053),"metal",nickel)
+
+# Raised runners enclose the transverse ribs and the two locator strips.
+def deck(m,y,z,a) = m | rot(a,0,0) | move(0,y,z)
+def runner(x,l,y,z,a) = part(deck(box(0.188,0.081,l,at=(x,0,0)),y,z,a),"metal",alloy)
+def grille(l,y,z,a) = part(deck(box(0.887,0.046,l),y,z,a),"metal",shadow)
+def rib(y,z,a) = part(deck(box(0.732,0.059,0.093),y,z,a),"metal",warm)
+def line(x,l,y,z,a) = lamp(deck(box(0.072,0.039,l,at=(x,0,0)),y,z,a),amber)
+railL = runner(-1.12,2.875,1.213,-1.564,-7.84)
+railR = runner(1.12,2.875,1.213,-1.564,-7.84)
+trackL = runner(-1.09,1.751,1.352,0.862,0)
+trackR = runner(1.09,1.751,1.352,0.862,0)
+longGrid = grille(2.38,1.21,-1.567,-7.84)
+shortGrid = grille(1.425,1.362,0.825,0)
+stripL = line(-0.956,1.96,1.22,-1.559,-7.84)
+stripR = line(0.956,1.96,1.22,-1.559,-7.84)
+bar0 = rib(1.0864,-2.5685,-7.84)
+bar1 = rib(1.1172,-2.3455,-7.84)
+bar2 = rib(1.148,-2.1225,-7.84)
+bar3 = rib(1.1788,-1.8995,-7.84)
+bar4 = rib(1.2096,-1.6765,-7.84)
+bar5 = rib(1.2404,-1.4535,-7.84)
+bar6 = rib(1.2712,-1.2305,-7.84)
+bar7 = rib(1.302,-1.0075,-7.84)
+bar8 = rib(1.3328,-0.7845,-7.84)
+bar9 = rib(1.3636,-0.5615,-7.84)
+fin0 = rib(1.381,0.2825,0)
+fin1 = rib(1.381,0.4995,0)
+fin2 = rib(1.381,0.7165,0)
+fin3 = rib(1.381,0.9335,0)
+fin4 = rib(1.381,1.1505,0)
+fin5 = rib(1.381,1.3675,0)
+
+# Sloped access plates, side latches and amber locators.
+def sidePanel(s,x,y,z,a,h,l) = part(plate(l,h,0.062,0.126) | rot(0,s*90,0) | rot(0,0,s*a) | move(s*x,y,z),"trim",warm)
+def latch(s) = part(box(0.057,0.448,0.31) | rot(0,0,s*16.7) | move(s*1.597,0.352,-0.536),"metal",shadow)
+def locator(s) = lamp(box(0.051,0.093,1.323) | rot(0,0,s*16.7) | move(s*1.509,0.664,-1.64),amber)
+panelL = sidePanel(-1,1.552,0.363,-1.565,16.7,1.032,2.631)
+panelR = sidePanel(1,1.552,0.363,-1.565,16.7,1.032,2.631)
+flapL = sidePanel(-1,1.445,0.688,0.883,11.87,0.939,1.486)
+flapR = sidePanel(1,1.445,0.688,0.883,11.87,0.939,1.486)
+lockL = latch(-1)
+lockR = latch(1)
+glowL = locator(-1)
+glowR = locator(1)

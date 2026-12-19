@@ -1,0 +1,102 @@
+# PW A-B Ion Blaster | six-port rotor
+# Dimensions in thousandths of a native unit. Draft in MDL axes, then
+# send (x,y,z) to Sculta (x,-z,y) to cancel the Y-up export rotation.
+def finish(m,role,tint,k)=m | mat(role,color=tint,metallic=k,roughness=0.38) | scale(0.001,0.001,0.001) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def casework(m)=finish(m,"hull",armor,0.46)
+def plate(m)=finish(m,"trim",panel,0.52)
+def steel(m)=finish(m,"metal",edge,0.74)
+def recess(m)=finish(m,"metal",shadow,0.31)
+def brace(m)=finish(m,"trim",iron,0.59)
+
+armor = (0.233, 0.23, 0.216)
+panel = (0.2980, 0.3020, 0.2824)
+edge = (0.3549, 0.3510, 0.3294)
+shadow = (0.0667, 0.0667, 0.0667)
+iron = (0.1608, 0.1647, 0.1608)
+
+# Clipped rectangular sections and hardware
+def cham(w,h,b)=[(-w+b,-h),(w-b,-h),(w,-h+b),(w,h-b),(w-b,h),(-w+b,h),(-w,h-b),(-w,-h+b)]
+def blank(a,w,h,b,d,u,v,c)=loft([(a,cham(w,h,b)),(d,cham(u,v,c))])
+def slab(w,h,b,a,d)=extrude2d(cham(w,h,b),a,d)
+
+# Static indicators sampled from the equipment atlas
+def lamp(m,c)=m | mat("glow",color=c,emissive=c,roughness=0.29) | scale(0.001,0.001,0.001) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def signal(m)=lamp(m,(0.02,0.71,0.72))
+def side(m,s,x,y,z,a)=m | rot(0,90*s,0) | rot(0,0,a*s) | move(x*s-0.8,y,z)
+
+# Receiver from horizontal stations. Negative section ordinate is forward.
+def deck(w,t,r,b,f,c)=[(-w,-f+c),(-w,b),(-t,r),(t,r),(w,b),(w,-f+c),(w-c,-f),(-w+c,-f)]
+heel = deck(154,79,219.6,94,163,8)
+belt = deck(159,83,224.6,94,167,9)
+crown = deck(84,77,96,88,167,9)
+receiver = casework(loft([(0,heel),(6,belt),(180,belt),(310,crown)]) | rot(-90,0,0) | move(-0.8,0,0))
+def hatch(m)=m | rot(-45,0,0) | move(0,236,-168.6)
+hatchFrame = brace(hatch(blank(-57,70,9,5,53,70,9,5) | move(0,5,0)))
+hatchCover = plate(hatch(blank(-37,48,8,4,31,48,8,4) | move(0,31,0)))
+hatchSeat = recess(hatch(blank(-54,57,14,5,48,57,14,5) | move(0,16,0)))
+def green(m)=lamp(m,(0.31,0.61,0.04))
+ready = green(hatch(box(54,5,18) | move(0,39,0)))
+
+# Dorsal service panel and underside mounting runners
+lid = brace(slab(68,115,17,-3,6) | rot(90,0,0) | move(0,310,49))
+hubSeat = recess(cyl(35,4,segs=10,z0=-2) | rot(-90,0,0) | move(19,313,104))
+hubCap = plate(cyl(26,3,segs=9,z0=-1) | rot(-90,0,0) | move(19,314,104))
+roofLight = signal(box(9,5,99) | move(-40,314,91))
+skid0 = brace(slab(15,124,9,-3,5) | rot(90,0,0) | move(-67,3,48))
+skid2 = brace(slab(15,124,9,-3,5) | rot(90,0,0) | move(67,3,48))
+
+# Rear power interface
+drive = plate(blank(-258.9,50,32,7,-218,73,56,9) | move(0,93,0))
+plug = recess(slab(43,22,6,-259,-251) | move(0,93,0))
+power = signal(box(66,8,6) | move(0,93,-257))
+
+# Flank access plates and the native colour cues
+grateL = brace(side(slab(115,72,10,-6,1),-1,159,90,32,0))
+grateR = brace(side(slab(115,72,10,-6,1),1,159,90,32,0))
+rib0L = steel(side(box(10,119,6),-1,160,91,-61,0))
+rib0R = steel(side(box(10,119,6),1,160,91,-61,0))
+rib1L = steel(side(box(10,119,6),-1,160,91,-30,0))
+rib1R = steel(side(box(10,119,6),1,160,91,-30,0))
+rib2L = steel(side(box(10,119,6),-1,160,91,1,0))
+rib2R = steel(side(box(10,119,6),1,160,91,1,0))
+rib3L = steel(side(box(10,119,6),-1,160,91,32,0))
+rib3R = steel(side(box(10,119,6),1,160,91,32,0))
+rib4L = steel(side(box(10,119,6),-1,160,91,63,0))
+rib4R = steel(side(box(10,119,6),1,160,91,63,0))
+rib5L = steel(side(box(10,119,6),-1,160,91,94,0))
+rib5R = steel(side(box(10,119,6),1,160,91,94,0))
+rib6L = steel(side(box(10,119,6),-1,160,91,125,0))
+rib6R = steel(side(box(10,119,6),1,160,91,125,0))
+lampSeatL = brace(side(slab(62,29,11,-4,2),-1,121,245,7,30.5))
+lampSeatR = brace(side(slab(62,29,11,-4,2),1,121,245,7,30.5))
+ready0L = plate(side(box(14,19,5),-1,122,246,-24,30.5))
+ready0R = plate(side(box(14,19,5),1,122,246,-24,30.5))
+ready1L = green(side(box(29,21,5),-1,122,246,2,30.5))
+ready1R = green(side(box(29,21,5),1,122,246,2,30.5))
+ready2L = plate(side(box(14,19,5),-1,122,246,28,30.5))
+ready2R = plate(side(box(14,19,5),1,122,246,28,30.5))
+
+# Hexagonal rotor plates and square center shaft
+def rotor(p)=revolve(p,segs=6) | move(0,160.1,0)
+rearDrum = plate(rotor([(0, 165), (148, 165), (169, 224), (169, 233), (0, 233)]))
+rim = brace(rotor([(0, 212), (166, 212), (170, 222), (170, 229), (0, 229)]))
+spindle = brace(slab(15,15,2,229,897) | move(0,160,0))
+hub = steel(rotor([(0, 768), (30, 768), (26, 788), (0, 788)]))
+frontDrum = casework(rotor([(0, 738), (156, 738), (160, 742), (160, 767), (156, 771), (0, 771)]))
+frontRim = steel(rotor([(0, 745), (161, 745), (161, 754), (0, 754)]))
+
+# Six individual bores at the measured frames, including the slight indexing offset
+def tubeBody(x,y)=revolve([(0, 226), (28, 226), (28, 780), (29, 780), (29, 863), (25, 869.9), (16, 869.9), (16, 814), (0, 814)],segs=8) | move(x,y,0) | smooth(48)
+def bore(x,y)=revolve([(0, 811), (17, 811), (17, 869), (13, 869), (13, 817), (0, 817)],segs=8) | move(x,y,0)
+tube1 = steel(tubeBody(-53.0281,261.1457))
+port1 = recess(bore(-53.0281,261.1457))
+tube2 = steel(tubeBody(61.0988,257.0235))
+port2 = recess(bore(61.0988,257.0235))
+tube3 = steel(tubeBody(114.0265,155.549))
+port3 = recess(bore(114.0265,155.549))
+tube4 = steel(tubeBody(53.2633,59.1352))
+port4 = recess(bore(53.2633,59.1352))
+tube5 = steel(tubeBody(-60.6638,64.5217))
+port5 = recess(bore(-60.6638,64.5217))
+tube6 = steel(tubeBody(-114.1617,164.4119))
+port6 = recess(bore(-114.1617,164.4119))

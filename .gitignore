@@ -1,0 +1,8 @@
+build/
+pack/
+*.glb
+*.dds
+work/
+renders/
+*.blend1
+__pycache__/

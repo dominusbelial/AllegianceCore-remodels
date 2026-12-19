@@ -1,0 +1,109 @@
+# acs57   Utility cannon / long square accelerator
+# Dimensions in thousandths of a native unit, XYZ = width, height, nose.
+# Apply the inverse of the GLB axis conversion before export.
+def finish(m) = m | rot(90,0,0) | scale(0.001,0.001,0.001) | unwrap() | pivot((0,0,0))
+def rgb(r,g,b) = (r/255,g/255,b/255)
+def octagon(a,b,k) = [(-a+k,-b),(a-k,-b),(a,-b+k),(a,b-k),(a-k,b),(-a+k,b),(-a,b-k),(-a,-b+k)]
+def plate(w,h,k,d) = extrude2d(octagon(w/2,h/2,k),-d/2,d/2)
+def taper(a,b,c,d,k,l) = loft([(0,octagon(a,b,k)),(l,octagon(c,d,k))])
+
+# Surface palette, sRGB samples and their seam / highlight shades.
+def armor(m) = finish(m | mat("hull",color=rgb(33,38,38),metallic=0.35,roughness=0.46))
+def case(m) = finish(m | mat("trim",color=rgb(58,63,61),metallic=0.35,roughness=0.46))
+def shadowed(m) = finish(m | mat("trim",color=rgb(26,30,30),metallic=0.35,roughness=0.46))
+def edge(m) = finish(m | mat("metal",color=rgb(84,91,93),metallic=0.72,roughness=0.32))
+def steel(m) = finish(m | mat("metal",color=rgb(46,52,54),metallic=0.72,roughness=0.32))
+def bore(m) = finish(m | mat("metal",color=rgb(9,12,14),metallic=0.72,roughness=0.32))
+def copper(m) = finish(m | mat("metal",color=rgb(73,41,25),metallic=0.72,roughness=0.32))
+def blue(m) = finish(m | mat("glow",color=rgb(4,161,186),emissive=(0.009,0.374,0.433)))
+def ice(m) = finish(m | mat("glass",color=rgb(6,79,91),metallic=0.28,roughness=0.18))
+def signal(m) = finish(m | mat("glow",color=rgb(235,106,24),emissive=(0.547,0.247,0.056)))
+
+# Receiver sections normal to Y. Front corners clipped, long bevels aft.
+def deckplan(x,n,a,b,c) = [(-x+6,-n),(x-6,-n),(x,-n+6),(x,b),(a,c),(-a,c),(-x,b),(-x,-n+6)]
+body = armor(loft([(1,deckplan(137,176,93,65,193)),(6,deckplan(141,181,95,65,195)),(121,deckplan(141,181,95,65,195)),(207,deckplan(96,181,92,62,64))]) | rot(-90,0,0))
+
+# Recessed mounting shoe with paired runners.
+shoe = shadowed(plate(202,280,8,4) | rot(90,0,0) | move(0,1.7,8))
+runnerL = steel(plate(32.32,246.4,4,4) | rot(90,0,0) | move(-68.68,0.7,8))
+runnerR = steel(plate(32.32,246.4,4,4) | rot(90,0,0) | move(68.68,0.7,8))
+
+# Dorsal service hatch with inset diagnostic window and heat sinks.
+bed = shadowed(plate(152,180,9.12,4) | rot(90,0,0) | move(0,206,63))
+hatch = case(plate(139.84,169.2,9.12,3) | rot(90,0,0) | move(0,207.4,63))
+display = bore(plate(94.24,77.4,9.12,2) | rot(90,0,0) | move(0,208.7,34.2))
+readout = copper(plate(76.0,57.6,9.12,1.6) | rot(90,0,0) | move(0,209.2,34.2))
+pilot = signal(box(25.84,1.2,8.1) | move(0,210,32.4))
+sink0 = shadowed(box(83.6,2,7.74) | move(0,208.7,86.4))
+sink1 = shadowed(box(83.6,2,7.74) | move(0,208.7,100.08))
+sink2 = shadowed(box(83.6,2,7.74) | move(0,208.7,113.76))
+sink3 = shadowed(box(83.6,2,7.74) | move(0,208.7,127.44))
+
+# Raised, slanted sapphire instrument on the rear ramp.
+dialMount = case(plate(137,96,16,24) | rot(34,0,0) | move(0,165,-131))
+dialRim = steel(plate(102,66,11,20) | rot(34,0,0) | move(0,173,-139))
+dial = ice(plate(86,48,9,12) | rot(34,0,0) | move(0,178,-145))
+scan = blue(plate(66,19,6,7) | rot(34,0,0) | move(0,181,-149))
+
+# Armoured side cheeks and single large collector per side.
+portCover = case(plate(218,96,18,7) | rot(0,90,0) | move(-140,64,61))
+portRail = shadowed(box(6,21,110) | move(-143,64,8))
+portLug0 = copper(cyl(7,5,8) | rot(0,90,0) | move(-143,94,-17))
+portLug1 = copper(cyl(7,5,8) | rot(0,90,0) | move(-143,94,6))
+portLug2 = copper(cyl(7,5,8) | rot(0,90,0) | move(-143,94,29))
+portGrate0 = shadowed(box(8,51,8) | rot(0,90,-28) | move(-119,165,-34))
+portGrate1 = shadowed(box(8,51,8) | rot(0,90,-28) | move(-119,165,-14))
+portGrate2 = shadowed(box(8,51,8) | rot(0,90,-28) | move(-119,165,6))
+portGrate3 = shadowed(box(8,51,8) | rot(0,90,-28) | move(-119,165,26))
+starboardCover = case(plate(218,96,18,7) | rot(0,90,0) | move(140,64,61))
+starboardRail = shadowed(box(6,21,110) | move(143,64,8))
+starboardLug0 = copper(cyl(7,5,8) | rot(0,90,0) | move(143,94,-17))
+starboardLug1 = copper(cyl(7,5,8) | rot(0,90,0) | move(143,94,6))
+starboardLug2 = copper(cyl(7,5,8) | rot(0,90,0) | move(143,94,29))
+starboardGrate0 = shadowed(box(8,51,8) | rot(0,90,28) | move(119,165,-34))
+starboardGrate1 = shadowed(box(8,51,8) | rot(0,90,28) | move(119,165,-14))
+starboardGrate2 = shadowed(box(8,51,8) | rot(0,90,28) | move(119,165,6))
+starboardGrate3 = shadowed(box(8,51,8) | rot(0,90,28) | move(119,165,26))
+inductorLeftRim = edge(cyl(36.9,8.2,8) | rot(0,90,0) | move(-140.72,62,104))
+inductorLeftWell = ice(cyl(27.88,4.92,8) | rot(0,90,0) | move(-142.77,62,104))
+inductorLeftCell = blue(cyl(19.68,4.1,8) | rot(0,90,0) | move(-144.287,62,104))
+inductorRightRim = edge(cyl(36.9,8.2,8) | rot(0,90,0) | move(140.72,62,104))
+inductorRightWell = ice(cyl(27.88,4.92,8) | rot(0,90,0) | move(142.77,62,104))
+inductorRightCell = blue(cyl(19.68,4.1,8) | rot(0,90,0) | move(144.287,62,104))
+
+# Squared neck and tapered copper winding, clamped at both ends.
+neck = steel(plate(178,177,13,52) | move(0,105.25,202))
+neckBand = edge(plate(180,180,14,15) | move(0,105.25,194))
+winding = shadowed(taper(96,102,68,73,12,228) | move(0,105.25,222))
+turn0 = copper(plate(191.0,202.0,13,16) | move(0,105.25,243))
+turn1 = copper(plate(184.6,195.6,13,16) | move(0,105.25,269))
+turn2 = copper(plate(178.2,189.2,13,16) | move(0,105.25,295))
+turn3 = copper(plate(171.8,182.8,13,16) | move(0,105.25,321))
+turn4 = copper(plate(165.4,176.4,13,16) | move(0,105.25,347))
+turn5 = copper(plate(159.0,170.0,13,16) | move(0,105.25,373))
+turn6 = copper(plate(152.6,163.6,13,16) | move(0,105.25,399))
+turn7 = copper(plate(146.2,157.2,13,16) | move(0,105.25,425))
+clamp0 = edge(plate(194,204,12,14) | move(0,105.25,228.5))
+clamp1 = edge(plate(140,148,12,14) | move(0,105.25,443.5))
+clamp2 = edge(plate(120,126,12,14) | move(0,105.25,454.5))
+
+# Longitudinal tube with spaced cooling ribs.
+barrel = edge(taper(50,50,29,29,6,430) | move(0,105.25,448))
+strap0 = shadowed(plate(99.2733,99.2733,6.4,4) | move(0,105.25,472.8444))
+strap1 = shadowed(plate(94.6067,94.6067,6.4,4) | move(0,105.25,520.6222))
+strap2 = shadowed(plate(89.94,89.94,6.4,4) | move(0,105.25,568.4))
+strap3 = shadowed(plate(85.2733,85.2733,6.4,4) | move(0,105.25,616.1778))
+strap4 = shadowed(plate(80.6067,80.6067,6.4,4) | move(0,105.25,663.9556))
+strap5 = shadowed(plate(75.94,75.94,6.4,4) | move(0,105.25,711.7333))
+strap6 = shadowed(plate(71.2733,71.2733,6.4,4) | move(0,105.25,759.5111))
+strap7 = shadowed(plate(66.6067,66.6067,6.4,4) | move(0,105.25,807.2889))
+strap8 = shadowed(plate(61.94,61.94,6.4,4) | move(0,105.25,855.0667))
+
+# Paired luminous feed lines set into the tapered barrel.
+feed0L = blue(box(3,11,412) | rot(0,2.8069,0) | move(-39.6,105.25,669.0))
+feed0R = blue(box(3,11,412) | rot(0,-2.8069,0) | move(39.6,105.25,669.0))
+
+# Counterbored muzzle. The liner opens at the weapon point and extends back to the barrel.
+liner = bore(pipe(25,15,27,segs=10) | move(0,105.25,889.086))
+lip = edge(pipe(27,17,12.959999999999999,segs=10) | move(0,105.25,895.296))
+focus = ice(pipe(26,16,4.32,segs=10) | move(0,105.25,900.156))

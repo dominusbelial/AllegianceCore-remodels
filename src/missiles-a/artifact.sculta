@@ -1,0 +1,55 @@
+# The treasure has 28 tips in seven staggered rings. All dimensions in mdl space.
+# Set the azimuth after pitching the shard, then convert to Sculta Z-up.
+indigo = (0.405,0.279,0.722)
+violet = (0.57,0.38,0.866)
+lilac = (0.697,0.583,0.905)
+iris = (0.43,0.395,0.845)
+core = icosphere(4.92,subdiv=1) | rot(90,0,0) | mat("glass",color=(0.126,0.08,0.247),metallic=0.58,roughness=0.23) | flat() | unwrap() | pivot((0,0,0))
+
+# A kite section clipped on all four ridges. Vary the cuts between stations
+# to catch highlights on alternating wide and narrow facets.
+def kite(z,x,y,h,k) = (z,[(x*(1-k),h*(1-k)+y*k),(x*k,y*(1-k)+h*k),(-x*k,y*(1-k)+h*k),(-x*(1-k),h*(1-k)+y*k),(-x*(1-k),h*(1-k)-y*k),(-x*k,-y*(1-k)+h*k),(x*k,-y*(1-k)+h*k),(x*(1-k),h*(1-k)-y*k)])
+def crystal(w,s) = loft([kite(3.82,3.52*w,2.096,3.52*s,0.19),kite(4.87,3.12*w,1.822,3.12*s,0.083),kite(7.88,0.014*w,0.0082,0.014*s,0.27)]) | flat()
+def shard(w,s,alt,az,c) = crystal(w,s) | vcolor(low=(0.24,0.125,0.41),high=(1,0.935,1),axis=z) | rot(-alt,0,0) | rot(0,az,0) | rot(90,0,0) | mat("glass",color=c,metallic=0.29,roughness=0.146) | unwrap() | pivot((0,0,0))
+
+# Half-width and side offset divided by height from the native apex.
+def equator(a,c) = shard(0.812,0,0,a,c)
+def middle(a,d,c) = shard(0.69,0.202*d,45*d,a,c)
+def polar(a,d,c) = shard(0.436,0.167*d,67.5*d,a,c)
+def diagonal(a,d,c) = shard(0.789,0.125*d,22.5*d,a,c)
+
+# Quadrant 1
+belt0 = equator(0,iris)
+Nmiddle0 = middle(0,1,indigo)
+Npolar0 = polar(45,1,lilac)
+Ndiagonal0 = diagonal(45,1,violet)
+Smiddle0 = middle(0,-1,lilac)
+Spolar0 = polar(45,-1,violet)
+Sdiagonal0 = diagonal(45,-1,iris)
+
+# Quadrant 2
+belt1 = equator(90,lilac)
+Nmiddle1 = middle(90,1,violet)
+Npolar1 = polar(135,1,indigo)
+Ndiagonal1 = diagonal(135,1,iris)
+Smiddle1 = middle(90,-1,indigo)
+Spolar1 = polar(135,-1,iris)
+Sdiagonal1 = diagonal(135,-1,lilac)
+
+# Quadrant 3
+belt2 = equator(180,violet)
+Nmiddle2 = middle(180,1,iris)
+Npolar2 = polar(225,1,indigo)
+Ndiagonal2 = diagonal(225,1,lilac)
+Smiddle2 = middle(180,-1,indigo)
+Spolar2 = polar(225,-1,lilac)
+Sdiagonal2 = diagonal(225,-1,violet)
+
+# Quadrant 4
+belt3 = equator(270,iris)
+Nmiddle3 = middle(270,1,lilac)
+Npolar3 = polar(315,1,violet)
+Ndiagonal3 = diagonal(315,1,indigo)
+Smiddle3 = middle(270,-1,violet)
+Spolar3 = polar(315,-1,indigo)
+Sdiagonal3 = diagonal(315,-1,iris)

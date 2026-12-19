@@ -1,0 +1,125 @@
+# wep03 | Gat Gun | single square outlet
+# Author in thousandths of a native unit, right / up / nose.
+# X rotation maps (x,y,z) to Sculta (x,-z,y) before GLB export.
+def rgb(r,g,b) = (r/255,g/255,b/255)
+# Common part finish. Rotate about the native origin and unwrap every separate solid.
+def finish(p,role,tint,m=0.44) = p | rot(90,0,0) | scale(0.001,0.001,0.001) | mat(role,color=tint,metallic=m,roughness=0.39) | unwrap() | pivot((0,0,0))
+def slab(w,h,z0,z1,c) = extrude2d(octagon(w/2,-h/2,h/2,c),z0,z1)
+def octagon(a,b,t,c) = [(-a+c,b),(a-c,b),(a,b+c),(a,t-c),(a-c,t),(-a+c,t),(-a,t-c),(-a,b+c)]
+# Chamfered muzzle plate with a polygonal hole for the liner
+def socket(w,a,b,r,n) = extrude2d(octagon(w/2,-w/2,w/2,4),a,b,holes=[[(r*cos(2*pi*i/n),r*sin(2*pi*i/n)) for i in range(n)]])
+# Repeat the first profile point for a through ring. An open profile forms a solid or a blind bore.
+def spin(profile,h,n=12) = revolve(profile,segs=n) | move(0,h,0) | smooth(38)
+
+# sRGB palette
+shadow = rgb(19,20,20)
+bore = rgb(9,10,11)
+base = rgb(43, 42, 37)
+panel = rgb(64, 63, 55)
+edge = rgb(100, 107, 100)
+copper = rgb(107, 81, 65)
+red = rgb(150, 24, 19)
+cyan = rgb(32, 188, 188)
+
+# Tapered tail and receiver. The last collar stands proud of the side plates.
+front = 140
+def shellRing(w,t,a) = [(-w+3,0),(w-3,0),(w,3),(a,t-3),(a-3,t),(-a+3,t),(-a,t-3),(-w,3)]
+def cheek(p) = p | rot(0,0,8.55) | move(73.4,0,front-130)
+receiver = finish(loft([(front-330,shellRing(57,65,57.5)),(front-260,shellRing(76.7,131.5,57.3)),
+    (front-18,shellRing(76.7,131.5,57.3)),(front-14,shellRing(73,128,55))]),"hull",base)
+joint = finish(loft([(front-21,shellRing(72,128,54)),(front-6,shellRing(72,128,54))]) | move(0,0.4,0),"metal",shadow,0.72)
+face = finish(loft([(front-12,shellRing(77.4,131.8,58.5)),(front-3,shellRing(77.4,131.8,58.5)),(front,shellRing(74,129,56))]) | move(0,0.1,0),"trim",panel)
+
+# Sloping rear cassette and underside mounting shoe
+def cap(p) = p | rot(-43.3,0,0) | move(0,115,front-313)
+cassette = finish(cap(loft([(-22,octagon(49,-29,-4,4)),(22,octagon(49,-29,-4,4))])),"trim",panel)
+capRim = finish(cap(slab(78,12,-21,21,3) | move(0,-5,0)),"metal",edge,0.72)
+capInsert = finish(cap(slab(66,4,-17,16,1)),"trim",shadow)
+rearDoor = finish(slab(96,53,front-332,front-324,8) | move(0,33,0),"trim",panel)
+shoe = finish(slab(96,7,front-279,front-49,2) | move(0,3,0),"metal",shadow,0.72)
+skidR = finish(box(16,9,207,at=(33,3.6,front-163)),"metal",edge,0.72)
+skidL = finish(box(16,9,207,at=(33,3.6,front-163)) | scale(-1,1,1),"metal",edge,0.72)
+sillR = finish(cheek(box(5,12,241,at=(1.6,12,-7))),"trim",panel)
+sillL = finish(cheek(box(5,12,241,at=(1.6,12,-7))) | scale(-1,1,1),"trim",panel)
+shoulderR = finish(cheek(box(6,14,238,at=(1.5,117,-7))),"trim",panel)
+shoulderL = finish(cheek(box(6,14,238,at=(1.5,117,-7))) | scale(-1,1,1),"trim",panel)
+
+# Turquoise glass across the sloped tail and around the feed throat
+tailGlass = finish(cap(box(60,3,28,at=(0,1,0))),"glass",cyan)
+latch0 = finish(box(85,4,5,at=(0,16,-192)),"metal",copper,0.72)
+latch1 = finish(box(85,4,5,at=(0,33,-192)),"metal",copper,0.72)
+latch2 = finish(box(85,4,5,at=(0,50,-192)),"metal",copper,0.72)
+visor = finish(loft([(138,shellRing(68,116,52)),(142,shellRing(67,115,51))]) | move(0,7,0),"glass",cyan)
+visorBarR = finish(slab(6,112,139,144,2) | move(43,65,0),"metal",panel,0.72)
+visorBarL = finish(slab(6,112,139,144,2) | move(43,65,0) | scale(-1,1,1),"metal",panel,0.72)
+
+# Twin red stripes and the small framed red boss on both service doors
+doorR = finish(cheek(slab(8,87,-120,110,2) | move(0,65,0)),"trim",panel)
+doorL = finish(cheek(slab(8,87,-120,110,2) | move(0,65,0)) | scale(-1,1,1),"trim",panel)
+stripe0R = finish(cheek(box(6,5,221,at=(2.5,66,-8))),"marking",red)
+stripe0L = finish(cheek(box(6,5,221,at=(2.5,66,-8))) | scale(-1,1,1),"marking",red)
+stripe1R = finish(cheek(box(6,5,221,at=(2.5,76,-8))),"marking",red)
+stripe1L = finish(cheek(box(6,5,221,at=(2.5,76,-8))) | scale(-1,1,1),"marking",red)
+badgeR = finish(cheek(slab(5,33,39,69,2) | move(4,71,0)),"marking",red)
+badgeL = finish(cheek(slab(5,33,39,69,2) | move(4,71,0)) | scale(-1,1,1),"marking",red)
+badgeWellR = finish(cheek(box(3,23,20,at=(6,71,54))),"trim",shadow)
+badgeWellL = finish(cheek(box(3,23,20,at=(6,71,54))) | scale(-1,1,1),"trim",shadow)
+badgePinR = finish(cheek(cyl(5,3,segs=6,axis=x,at=(7,71,54))),"marking",red)
+badgePinL = finish(cheek(cyl(5,3,segs=6,axis=x,at=(7,71,54))) | scale(-1,1,1),"marking",red)
+keeper0R = finish(cheek(box(5,81,8,at=(4.1,65,-101))),"metal",copper,0.72)
+keeper0L = finish(cheek(box(5,81,8,at=(4.1,65,-101))) | scale(-1,1,1),"metal",copper,0.72)
+keeper1R = finish(cheek(box(5,81,8,at=(4.1,65,-39))),"metal",copper,0.72)
+keeper1L = finish(cheek(box(5,81,8,at=(4.1,65,-39))) | scale(-1,1,1),"metal",copper,0.72)
+keeper2R = finish(cheek(box(5,81,8,at=(4.1,65,18))),"metal",copper,0.72)
+keeper2L = finish(cheek(box(5,81,8,at=(4.1,65,18))) | scale(-1,1,1),"metal",copper,0.72)
+keeper3R = finish(cheek(box(5,81,8,at=(4.1,65,91))),"metal",copper,0.72)
+keeper3L = finish(cheek(box(5,81,8,at=(4.1,65,91))) | scale(-1,1,1),"metal",copper,0.72)
+
+# Top and bottom heat sinks, central spine and red edging
+topWell = finish(slab(91,4,-115,118,1) | move(0,130,0),"trim",shadow)
+coverR = finish(slab(31,5,-110,113,2) | move(22,130.6,0),"trim",panel)
+coverL = finish(slab(31,5,-110,113,2) | move(22,130.6,0) | scale(-1,1,1),"trim",panel)
+redRimR = finish(box(5,6,211,at=(42.7,130.5,0)),"marking",red)
+redRimL = finish(box(5,6,211,at=(42.7,130.5,0)) | scale(-1,1,1),"marking",red)
+conduct = finish(slab(9,6,-95,87,2) | move(0,130.5,0),"metal",copper,0.72)
+grille0 = finish(box(49,4,9,at=(0,1,-92)),"metal",panel,0.72)
+grille1 = finish(box(49,4,9,at=(0,1,-66)),"metal",panel,0.72)
+grille2 = finish(box(49,4,9,at=(0,1,-40)),"metal",panel,0.72)
+grille3 = finish(box(49,4,9,at=(0,1,-14)),"metal",panel,0.72)
+grille4 = finish(box(49,4,9,at=(0,1,12)),"metal",panel,0.72)
+grille5 = finish(box(49,4,9,at=(0,1,38)),"metal",panel,0.72)
+grille6 = finish(box(49,4,9,at=(0,1,64)),"metal",panel,0.72)
+
+# Stepped breech, drawn steel square barrel and flared muzzle
+throat = finish(loft([(137,octagon(40,18.6,99.2,4)),(248,octagon(30.5,28.5,89.5,4))]),"hull",panel)
+seal = finish(slab(61,61,241,250.6,4) | move(0,59,0),"metal",shadow,0.72)
+throatStripeR = finish(box(4,5,41) | rot(0,-5,0) | move(33.8,59,219),"marking",red)
+throatStripeL = finish(box(4,5,41) | rot(0,-5,0) | move(33.8,59,219) | scale(-1,1,1),"marking",red)
+indexStripe = finish(box(6,3,41) | rot(5,0,0) | move(0,92.5,219),"marking",red)
+barrel = finish(slab(30,30,248,448,3) | move(0,58.9,0),"metal",edge,0.72)
+hoop0 = finish(slab(32,32,252,258,4) | move(0,58.9,0),"metal",base,0.72)
+hoop1 = finish(slab(32,32,264,270,4) | move(0,58.9,0),"metal",base,0.72)
+hoop2 = finish(slab(32,32,276,282,4) | move(0,58.9,0),"metal",base,0.72)
+hoop3 = finish(slab(32,32,415,421,4) | move(0,58.9,0),"metal",base,0.72)
+hoop4 = finish(slab(32,32,427,433,4) | move(0,58.9,0),"metal",base,0.72)
+flaredBrake = finish(loft([(443.8,octagon(23.8,35.2,82.8,3)),(502,octagon(19,40,77.8,3)),(504,octagon(17.6,41.4,76.4,3))]),"metal",panel,0.72)
+brakeBand = finish(slab(47,47,449,459,4) | move(0,58.9,0),"metal",copper,0.72)
+seat = finish(socket(34,502,511,10,12) | move(0,58.9,0),"metal",shadow,0.72)
+gatLip = finish(spin([(15,508.35),(16,511.35),(16,515.35),(14,517.35),(11.3,517.35),(9.3,515.35),(9.3,508.35),(15,508.35)],58.88,12),"metal",edge,0.72)
+gatLiner = finish(spin([(10.3,502.35),(10.3,511.35),(8.8,511.35),(8.8,504.55)],58.88,12),"metal",bore,0.72)
+
+# Painted comb at the rear. Both edges follow the changing cheek slope.
+def returnEdge(a,b,u,v) = [(a-5,u),(a,u),(b,v),(b-5,v)]
+def tooth(z,a,b) = loft([(z,returnEdge(a,b,9,62)),(z+5,returnEdge(a+1.4,b+0.72,9,62))])
+stripeHeelR = finish(loft([(-185,returnEdge(60,59.7,60,66)),(-121,returnEdge(69,68.6,60,66))]),"marking",red)
+stripeHeelL = finish(loft([(-185,returnEdge(60,59.7,60,66)),(-121,returnEdge(69,68.6,60,66))]) | scale(-1,1,1),"marking",red)
+comb0R = finish(tooth(-184,61.0,61.00),"marking",red)
+comb0L = finish(tooth(-184,61.0,61.00) | scale(-1,1,1),"marking",red)
+comb1R = finish(tooth(-171,64.5,62.85),"marking",red)
+comb1L = finish(tooth(-171,64.5,62.85) | scale(-1,1,1),"marking",red)
+comb2R = finish(tooth(-158,68.0,64.70),"marking",red)
+comb2L = finish(tooth(-158,68.0,64.70) | scale(-1,1,1),"marking",red)
+comb3R = finish(tooth(-145,71.5,66.55),"marking",red)
+comb3L = finish(tooth(-145,71.5,66.55) | scale(-1,1,1),"marking",red)
+comb4R = finish(tooth(-132,75.0,68.40),"marking",red)
+comb4L = finish(tooth(-132,75.0,68.40) | scale(-1,1,1),"marking",red)

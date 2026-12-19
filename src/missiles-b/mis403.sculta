@@ -1,0 +1,61 @@
+# MRM Zeus • blue canards, four swept tailplanes, hexagonal gunmetal body.
+# Model in raw XYZ and cancel Sculta's Z-up conversion at the part boundary.
+def part(m,role,c,k=0.48,r=0.34)=m | mat(role,color=c,metallic=k,roughness=r) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def tubeplate(m)=part(m,"hull",(0.51,0.54,0.56))
+def metal(m)=part(m,"metal",(0.25,0.28,0.31),0.73,0.25)
+def cobalt(m)=part(m,"trim",(0.135,0.215,0.68),0.26)
+def shaft(p)=revolve(p,segs=6)
+def break_ring(z,w)=metal(shaft([(0.197,z-w),(0.236,z-w),(0.2421,z-w+0.018),(0.2421,z+w-0.018),(0.236,z+w),(0.197,z+w),(0.197,z-w)]))
+
+# Keep the axial channel open through the positive-Z trail probe.
+motor=tubeplate(shaft([(0.127,-5.51),(0.221,-5.51),(0.2385,-5.45),(0.2385,-2.76),(0.222,-2.71),(0.127,-2.71),(0.127,-5.51)]))
+barrel=tubeplate(shaft([(0,-2.74),(0.213,-2.74),(0.2385,-2.67),(0.2385,4.09),(0.226,4.15),(0,4.15)]))
+# Narrow atlas seams crossing the uninterrupted faces.
+clamp=break_ring(-3.72,0.049)
+splice=break_ring(-2.71,0.066)
+mid_lock=break_ring(-0.64,0.043)
+fore_lock=break_ring(1.03,0.053)
+fuse_lock=break_ring(3.02,0.049)
+socket=metal(shaft([(0,4.105),(0.238,4.105),(0.241,4.165),(0.232,4.24),(0,4.24)]))
+fairing=tubeplate(shaft([(0,4.19),(0.23,4.19),(0.239,4.27),(0.184,5.31),(0.167,5.35),(0,5.35)]))
+rim=metal(shaft([(0,5.33),(0.183,5.33),(0.178,5.413),(0.16,5.44),(0,5.44)]))
+seeker=part(revolve([(0,5.41),(0.158,5.41),(0.159,5.492),(0.112,5.553),(0.045,5.601),(0,5.618)],segs=12) | smooth(47),"glass",(0.115,0.164,0.21),0.32,0.14)
+
+# Wing lofts run across thickness. The two outer skins step in at the edges.
+def vane(p,q,t)=loft([(-0.010,q),(-0.004,p),(0.004,p),(0.010,q)]) | rot(90,0,0) | rot(0,0,t)
+tail_edge=[(0.188,-4.665),(0.842,-4.665),(0.864,-4.642),(0.864,-3.304),(0.202,-2.663)]
+tail_face=[(0.201,-4.617),(0.793,-4.617),(0.81,-4.593),(0.81,-3.334),(0.213,-2.763)]
+def tail(t)=cobalt(vane(tail_edge,tail_face,t))
+aft_east=tail(0)
+aft_north=tail(90)
+aft_west=tail(180)
+aft_south=tail(270)
+fore_edge=[(0.18,1.912),(0.664,1.812),(0.411,2.28),(0.18,2.706)]
+fore_face=[(0.194,1.949),(0.584,1.87),(0.382,2.247),(0.194,2.59)]
+def canard(t)=cobalt(vane(fore_edge,fore_face,t))
+fore_east=canard(0)
+fore_north=canard(90)
+fore_west=canard(180)
+fore_south=canard(270)
+# Raised root extrusions end just short of the tip of each sweep.
+def root(t,z,l)=metal(extrude2d([(0.172,z),(0.246,z),(0.264,z+0.086),(0.264,z+l-0.124),(0.231,z+l),(0.172,z+l)],-0.022,0.022) | rot(90,0,0) | rot(0,0,t))
+rail_e=root(0,-4.658,1.949)
+rail_n=root(90,-4.658,1.949)
+rail_w=root(180,-4.658,1.949)
+rail_s=root(270,-4.658,1.949)
+shoe_e=root(0,1.911,0.69)
+shoe_n=root(90,1.911,0.69)
+shoe_w=root(180,1.911,0.69)
+shoe_s=root(270,1.911,0.69)
+
+# Channel ends at a neutral exhaust cup inside the bell.
+lip=-5.758122
+bell=metal(revolve([(0.167,lip),(0.202,lip),(0.212,-5.713),(0.185,-5.591),(0.207,-5.49),(0.117,-5.49),(0.109,-5.59),(0.167,lip)],segs=12) | smooth(39))
+mask=part(revolve([(0.17,-5.749),(0.12,-5.583),(0,-5.583),(0,-5.606),(0.098,-5.606),(0.159,-5.749),(0.17,-5.749)],segs=12) | smooth(37),"exhaust",(1,1,1),0,0.57)
+
+# Blue-on-blue reinforcing panels follow the swept inset in the tail UV island.
+def inset_plate(a)=part(extrude2d([(0.299,-4.47),(0.748,-4.47),(0.748,-3.386),(0.299,-2.956)],-0.022,0.022) | rot(90,0,0) | rot(0,0,a),"trim",(0.194,0.322,0.796),0.24)
+web_e=inset_plate(0)
+web_n=inset_plate(90)
+web_w=inset_plate(180)
+web_s=inset_plate(270)

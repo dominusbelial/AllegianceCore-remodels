@@ -1,0 +1,11 @@
+AllegianceCore-remodels
+
+The models in this repository are remodels of the original FreeAllegiance artwork
+(https://github.com/FreeAllegiance/Artwork, MIT License, Copyright (c) 2017 FreeAllegiance).
+Each remodel keeps the original model's name, frame, effect points and collision and is a
+drop-in replacement for it. Colours are taken from the original textures.
+
+Tools used but NOT included or vendored here:
+- Sculta (GPL): the solid modeller that evaluates the src/**/*.sculta scripts. Only its output
+  is used; install it separately.
+- Blender: runs the checker, generators, converter and baker scripts in tools/.

@@ -1,0 +1,4 @@
+- `mis403` (Zeus) is the same family as `mis01`/`mis05` in batch A; match that look.
+- `mis400` (Doomsday resonator) is bomb-shaped like `mis02` in batch A: blunt rounded body with tail fins.
+- `mis404` (Kinetic Torpedo) is a canister: two cylinders joined by a neck; keep that.
+- `mis405` (Lightning) is a thin arrow/dart with a red arrowhead; `mis406` (Thunder) a slim long missile.

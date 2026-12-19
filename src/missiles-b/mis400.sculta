@@ -1,0 +1,61 @@
+# SRM Doomsday Resonator • raw XYZ construction, nose along Z.
+def part(m,role,c,k=0.47,r=0.36)=m | mat(role,color=c,metallic=k,roughness=r) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def shellplate(m)=part(m,"hull",(0.406,0.459,0.485),0.45)
+def steel(m)=part(m,"metal",(0.265,0.297,0.32),0.69,0.32)
+def lacquer(m)=part(m,"trim",(0.69,0.103,0.083),0.29)
+def turn(p)=revolve(p,segs=8) | smooth(49)
+# Octagonal barrel with the two native shoulder slopes.
+drum=shellplate(turn([(0,-0.855),(1.2855,-0.8223),(1.498,0.7648),(1.285,1.989),(0,1.989)]))
+skirt=shellplate(turn([(0.182,-1.767),(0.63,-1.70),(1.247,-0.867),(0.182,-0.81),(0.182,-1.767)]))
+girdle=steel(turn([(1.193,-0.9),(1.242,-0.9),(1.294,-0.82),(1.264,-0.775),(1.193,-0.9)]))
+fuse_lock=steel(turn([(0,1.972),(1.265,1.972),(1.247,2.115),(0,2.115)]))
+# The red cap transitions to a slightly flattened section at the last shoulder.
+def oct(x,y)=[(x,0),(0.707*x,0.707*y),(0,y),(-0.707*x,0.707*y),(-x,0),(-0.707*x,-0.707*y),(0,-y),(0.707*x,-0.707*y)]
+warhead=lacquer(loft([(2.09,oct(1.217,1.207)),(2.136,oct(1.247,1.219)),(2.788,oct(1.061,0.93)),(3.182,oct(0.325,0.289))]) | smooth(48))
+button=steel(turn([(0,3.162),(0.328,3.162),(0.31,3.194),(0,3.326)]))
+
+# Project the concentric red roundels of the texture onto both hull cheeks.
+# The octagon face falls by tan(22.5 degrees) per unit of height.
+def flank(y,z)=1.498-0.1537*abs(z-0.765)-0.0199*(z-0.765)-0.4142*abs(y)
+def paint(y,z)=(flank(y,z)-0.011,y,z)
+def loop(a,b)=[paint(b*sin(i*pi/6),0.765+a*cos(i*pi/6)) for i in range(12)]
+def roundel(a,b,w,s)=lacquer(sheet([loop(a,b),loop(a-w,b-w)],closed=true,t=0.03) | scale(s,1,1))
+outer_e=roundel(1.205,0.995,0.112,1)
+outer_w=roundel(1.205,0.995,0.112,-1)
+middle_e=roundel(0.91,0.745,0.104,1)
+middle_w=roundel(0.91,0.745,0.104,-1)
+inner_e=roundel(0.644,0.526,0.088,1)
+inner_w=roundel(0.644,0.526,0.088,-1)
+belt=part(turn([(1.461,0.674),(1.521,0.765),(1.461,0.852),(1.461,0.674)]),"marking",(0.91,0.671,0.107),0.31)
+
+# Hollow motor tube and shallow exhaust cup. The sidecar probes point +Z.
+shaft=shellplate(turn([(0.158,-3.443),(0.527,-3.443),(0.606,-1.72),(0.158,-1.72),(0.158,-3.443)]))
+collar=steel(turn([(0.518,-1.925),(0.606,-1.925),(0.626,-1.767),(0.52,-1.753),(0.518,-1.925)]))
+lip=-3.595087
+bell=steel(revolve([(0.416,lip),(0.514,lip),(0.482,-3.46),(0.51,-3.41),(0.299,-3.41),(0.416,lip)],segs=8) | smooth(38))
+mask=part(revolve([(0.422,-3.58),(0.324,-3.426),(0,-3.426),(0,-3.449),(0.284,-3.449),(0.392,-3.58),(0.422,-3.58)],segs=8) | smooth(41),"exhaust",(1,1,1),0,0.5)
+
+# Four wedge fins. Trim only the trailing corners that exceed the sphere.
+def rib(r,w)=[(0.457,-0.105),(r,-w),(r,w),(0.457,0.105)]
+def fin(a)=shellplate(loft([(-3.517,rib(1.092,0.06)),(-3.333,rib(1.565,0.035)),(-3.058,rib(1.952,0.014)),(-1.939,rib(1.426,0.014))]) | rot(0,0,a))
+blade_e=fin(0)
+blade_n=fin(90)
+blade_w=fin(180)
+blade_s=fin(270)
+def edge(a)=lacquer(extrude2d([(1.905,-3.086),(2.017,-3.066),(1.524,-1.936),(1.396,-1.936)],-0.017,0.017) | rot(90,0,0) | rot(0,0,a))
+tip_e=edge(0)
+tip_n=edge(90)
+tip_w=edge(180)
+tip_s=edge(270)
+
+# Longitudinal red flashes from the target to the motor shoulder.
+def flash(r)=[(r-0.135,-0.151),(r-0.047,-0.151),(r+0.016,0),(r-0.047,0.151),(r-0.135,0.151)]
+def stripe(s)=lacquer(loft([(-1.71,flash(0.622)),(-0.822,flash(1.285)),(-0.417,flash(1.339))]) | scale(s,1,1))
+flash_e=stripe(1)
+flash_w=stripe(-1)
+
+# Filled centre of each bullseye, seated under the yellow hoop.
+def patch(z,w)=[(1.2,-w),(flank(w,z)+0.012,-w),(flank(0,z)+0.012,0),(flank(w,z)+0.012,w),(1.2,w)]
+def centre(s)=lacquer(loft([(0.333,patch(0.333,0.117)),(0.463,patch(0.463,0.28)),(0.765,patch(0.765,0.372)),(1.067,patch(1.067,0.28)),(1.197,patch(1.197,0.117))]) | scale(s,1,1))
+target_e=centre(1)
+target_w=centre(-1)

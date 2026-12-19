@@ -1,0 +1,124 @@
+# wep04 | EMP | three return arms
+# Author in thousandths of a native unit, right / up / nose.
+# X rotation maps (x,y,z) to Sculta (x,-z,y) before GLB export.
+def rgb(r,g,b) = (r/255,g/255,b/255)
+# Common part finish. Rotate about the native origin and unwrap every separate solid.
+def finish(p,role,tint,m=0.44) = p | rot(90,0,0) | scale(0.001,0.001,0.001) | mat(role,color=tint,metallic=m,roughness=0.39) | unwrap() | pivot((0,0,0))
+def lit(p,tint) = p | rot(90,0,0) | scale(0.001,0.001,0.001) | mat("glow",color=tint,emissive=tint,roughness=0.28) | unwrap() | pivot((0,0,0))
+def slab(w,h,z0,z1,c) = extrude2d(octagon(w/2,-h/2,h/2,c),z0,z1)
+def octagon(a,b,t,c) = [(-a+c,b),(a-c,b),(a,b+c),(a,t-c),(a-c,t),(-a+c,t),(-a,t-c),(-a,b+c)]
+# Chamfered muzzle plate with a polygonal hole for the liner
+def socket(w,a,b,r,n) = extrude2d(octagon(w/2,-w/2,w/2,4),a,b,holes=[[(r*cos(2*pi*i/n),r*sin(2*pi*i/n)) for i in range(n)]])
+# Repeat the first profile point for a through ring. An open profile forms a solid or a blind bore.
+def spin(profile,h,n=12) = revolve(profile,segs=n) | move(0,h,0) | smooth(38)
+
+# sRGB palette
+shadow = rgb(19,20,20)
+bore = rgb(9,10,11)
+base = rgb(30, 36, 33)
+panel = rgb(46, 55, 52)
+edge = rgb(95, 101, 88)
+brass = rgb(145, 110, 72)
+gold = rgb(203, 163, 103)
+teal = rgb(24, 77, 79)
+aqua = rgb(33, 214, 196)
+amber = rgb(229, 130, 39)
+
+# Tapered tail and receiver. The last collar stands proud of the side plates.
+front = 160
+def shellRing(w,t,a) = [(-w+3,0),(w-3,0),(w,3),(a,t-3),(a-3,t),(-a+3,t),(-a,t-3),(-w,3)]
+def cheek(p) = p | rot(0,0,8.55) | move(75.2,0,front-130)
+receiver = finish(loft([(front-330,shellRing(57,65,57.5)),(front-260,shellRing(76.7,131.5,57.3)),
+    (front-18,shellRing(76.7,131.5,57.3)),(front-14,shellRing(73,128,55))]),"hull",base)
+joint = finish(loft([(front-21,shellRing(72,128,54)),(front-6,shellRing(72,128,54))]) | move(0,0.4,0),"metal",shadow,0.72)
+face = finish(loft([(front-12,shellRing(77.4,131.8,58.5)),(front-3,shellRing(77.4,131.8,58.5)),(front,shellRing(74,129,56))]) | move(0,0.1,0),"trim",panel)
+
+# Sloping rear cassette and underside mounting shoe
+def cap(p) = p | rot(-43.3,0,0) | move(0,115,front-313)
+cassette = finish(cap(loft([(-22,octagon(49,-29,-4,4)),(22,octagon(49,-29,-4,4))])),"trim",panel)
+capRim = finish(cap(slab(78,12,-21,21,3) | move(0,-5,0)),"metal",edge,0.72)
+capInsert = finish(cap(slab(66,4,-17,16,1)),"trim",shadow)
+rearDoor = finish(slab(96,53,front-332,front-324,8) | move(0,33,0),"trim",panel)
+shoe = finish(slab(96,7,front-279,front-49,2) | move(0,3,0),"metal",shadow,0.72)
+skidR = finish(box(16,9,207,at=(33,3.6,front-163)),"metal",edge,0.72)
+skidL = finish(box(16,9,207,at=(33,3.6,front-163)) | scale(-1,1,1),"metal",edge,0.72)
+sillR = finish(cheek(box(5,12,241,at=(0,12,-7))),"trim",panel)
+sillL = finish(cheek(box(5,12,241,at=(0,12,-7))) | scale(-1,1,1),"trim",panel)
+shoulderR = finish(cheek(box(6,14,238,at=(0,117,-7))),"trim",panel)
+shoulderL = finish(cheek(box(6,14,238,at=(0,117,-7))) | scale(-1,1,1),"trim",panel)
+
+# Capacitor status strip, brass contacts and central spine
+tailGlass = lit(cap(box(54,3,11,at=(0,1,0))),aqua)
+bus0 = finish(cap(box(62,3,3,at=(0,1,-14))),"metal",brass,0.72)
+bus1 = finish(cap(box(62,3,3,at=(0,1,-9))),"metal",brass,0.72)
+bus2 = finish(cap(box(62,3,3,at=(0,1,9))),"metal",brass,0.72)
+bus3 = finish(cap(box(62,3,3,at=(0,1,14))),"metal",brass,0.72)
+lid = finish(slab(85,5,-89,133,2) | move(0,130,0),"trim",panel)
+spine = finish(slab(22,6,-87,131,2) | move(0,130.8,0),"metal",shadow,0.72)
+level = lit(box(6,2,46,at=(0,133,98)),aqua)
+tab0 = finish(box(16,3,9,at=(0,133,-72)),"trim",base)
+tab1 = finish(box(16,3,9,at=(0,133,-46)),"trim",base)
+tab2 = finish(box(16,3,9,at=(0,133,-20)),"trim",base)
+tab3 = finish(box(16,3,9,at=(0,133,6)),"trim",base)
+tab4 = finish(box(16,3,9,at=(0,133,32)),"trim",base)
+
+# Dark inspection glass, triple cyan vents and amber indicator
+portR = finish(cheek(slab(7,81,38,103,3) | move(0,66,0)),"trim",panel)
+portL = finish(cheek(slab(7,81,38,103,3) | move(0,66,0)) | scale(-1,1,1),"trim",panel)
+windowR = finish(cheek(box(3,63,41,at=(4,66,70))),"glass",teal)
+windowL = finish(cheek(box(3,63,41,at=(4,66,70))) | scale(-1,1,1),"glass",teal)
+shutter0R = finish(cheek(box(4,6,33,at=(5,44,70))),"trim",base)
+shutter0L = finish(cheek(box(4,6,33,at=(5,44,70))) | scale(-1,1,1),"trim",base)
+shutter1R = finish(cheek(box(4,6,33,at=(5,64,70))),"trim",base)
+shutter1L = finish(cheek(box(4,6,33,at=(5,64,70))) | scale(-1,1,1),"trim",base)
+shutter2R = finish(cheek(box(4,6,33,at=(5,84,70))),"trim",base)
+shutter2L = finish(cheek(box(4,6,33,at=(5,84,70))) | scale(-1,1,1),"trim",base)
+bayR = finish(cheek(slab(6,56,-23,31,2) | move(0,44,0)),"metal",shadow,0.72)
+bayL = finish(cheek(slab(6,56,-23,31,2) | move(0,44,0)) | scale(-1,1,1),"metal",shadow,0.72)
+lamp0R = lit(cheek(box(3,5,36,at=(3,30,4))),aqua)
+lamp0L = lit(cheek(box(3,5,36,at=(3,30,4))) | scale(-1,1,1),aqua)
+lamp1R = lit(cheek(box(3,5,36,at=(3,44,4))),aqua)
+lamp1L = lit(cheek(box(3,5,36,at=(3,44,4))) | scale(-1,1,1),aqua)
+lamp2R = lit(cheek(box(3,5,36,at=(3,58,4))),aqua)
+lamp2L = lit(cheek(box(3,5,36,at=(3,58,4))) | scale(-1,1,1),aqua)
+fuseCoverR = finish(cheek(slab(6,85,-117,-30,2) | move(0,65,0)),"trim",panel)
+fuseCoverL = finish(cheek(slab(6,85,-117,-30,2) | move(0,65,0)) | scale(-1,1,1),"trim",panel)
+fuseR = finish(cheek(cyl(20,5,segs=10,axis=x,at=(3,69,-73))),"metal",base,0.72)
+fuseL = finish(cheek(cyl(20,5,segs=10,axis=x,at=(3,69,-73))) | scale(-1,1,1),"metal",base,0.72)
+pinR = lit(cheek(cyl(5,3,segs=8,axis=x,at=(4,37,-102))),amber)
+pinL = lit(cheek(cyl(5,3,segs=8,axis=x,at=(4,37,-102))) | scale(-1,1,1),amber)
+doorLine0 = finish(box(64,5,3,at=(0,21,-172)),"metal",shadow,0.72)
+doorLine1 = finish(box(64,5,3,at=(0,33,-172)),"metal",shadow,0.72)
+doorLine2 = finish(box(64,5,3,at=(0,45,-172)),"metal",shadow,0.72)
+
+# Open cage around the conductor. Each return bends inward at its native station.
+armR = finish(extrude2d([(47.5,158),(66.5,158),(66.5,295),(15,338),(11,314),(47.5,289)],-13.6,13.6) | rot(90,0,0) | move(0,51.4,0),"metal",teal,0.72)
+armL = finish(extrude2d([(47.5,158),(66.5,158),(66.5,295),(15,338),(11,314),(47.5,289)],-13.6,13.6) | rot(90,0,0) | move(0,51.4,0) | scale(-1,1,1),"metal",teal,0.72)
+dorsal = finish(extrude2d([(96.8,158),(124,158),(124,295),(66,338),(64,314),(96.8,289)],-13.6,13.6) | rot(90,0,0) | rot(0,0,90),"metal",teal,0.72)
+clasp0R = finish(slab(21,29,164,174,3) | move(57,51.4,0),"trim",panel)
+clasp0L = finish(slab(21,29,164,174,3) | move(57,51.4,0) | scale(-1,1,1),"trim",panel)
+buckle0 = finish(slab(29,29,164,174,3) | move(0,110,0),"trim",panel)
+clasp1R = finish(slab(21,29,280,290,3) | move(57,51.4,0),"trim",panel)
+clasp1L = finish(slab(21,29,280,290,3) | move(57,51.4,0) | scale(-1,1,1),"trim",panel)
+buckle1 = finish(slab(29,29,280,290,3) | move(0,110,0),"trim",panel)
+core = finish(slab(30,30,157,347,4) | move(0,51.35,0),"metal",brass,0.72)
+coil0 = finish(slab(32,32,166,173,3) | move(0,51.35,0),"metal",edge,0.72)
+coil1 = finish(slab(32,32,181,188,3) | move(0,51.35,0),"metal",edge,0.72)
+coil2 = finish(slab(32,32,300,307,3) | move(0,51.35,0),"metal",edge,0.72)
+coil3 = finish(slab(32,32,330,337,3) | move(0,51.35,0),"metal",edge,0.72)
+
+# Bronze terminal with longitudinal contacts and a dark bore
+tip = finish(slab(47.6,47.6,340,399,3) | move(0,51.35,0),"metal",base,0.72)
+ferrule = finish(slab(48,48,340.3,350,4) | move(0,51.35,0),"metal",brass,0.72)
+tongue0R = finish(box(4,5,43,at=(23,39,369)),"metal",gold,0.72)
+tongue0L = finish(box(4,5,43,at=(23,39,369)) | scale(-1,1,1),"metal",gold,0.72)
+blade0 = finish(box(5,4,43,at=(-12,75,369)),"metal",gold,0.72)
+tongue1R = finish(box(4,5,43,at=(23,51,369)),"metal",gold,0.72)
+tongue1L = finish(box(4,5,43,at=(23,51,369)) | scale(-1,1,1),"metal",gold,0.72)
+blade1 = finish(box(5,4,43,at=(0,75,369)),"metal",gold,0.72)
+tongue2R = finish(box(4,5,43,at=(23,63,369)),"metal",gold,0.72)
+tongue2L = finish(box(4,5,43,at=(23,63,369)) | scale(-1,1,1),"metal",gold,0.72)
+blade2 = finish(box(5,4,43,at=(12,75,369)),"metal",gold,0.72)
+muzzlePlate = finish(socket(47,395,407,8.4,10) | move(0,51.35,0),"metal",brass,0.72)
+empLip = finish(spin([(17,404.35),(18,407.35),(18,411.35),(16,413.35),(9.7,413.35),(7.7,411.35),(7.7,404.35),(17,404.35)],51.35,10),"metal",edge,0.72)
+empLiner = finish(spin([(8.7,398.35),(8.7,407.35),(7.2,407.35),(7.2,400.55)],51.35,10),"metal",bore,0.72)
