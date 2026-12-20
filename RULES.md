@@ -54,6 +54,9 @@ Principle: **everything is per model, from its own data.** Models differ a lot (
 
 - **D1 Weapons.** A visible gun or launcher ends at each weapon mount / `wepemt` point (muzzle within 2 % of R),
   pointing along the mount's forward vector.
+  **Amended 2026-12-19 (wc_icint, wc_icadv, wc_icfig):** some native weapon mounts float off the native mesh and
+  outside its collision hulls, so "muzzle within 2 % R" and C2 conflicted. The muzzle limit is now
+  max(2 % R, native mesh distance to the mount + 0.5 % R): no worse than native, like floating lights (L2).
 - **D2 Turrets.** Turret housing with its gun pivot on the mount (within 1 % of R).
 - **D3 Engines.**
   - **D3a Native FX stay.** Glow sprite (`thrust` points), afterburner fire/smoke (`smoke`/`rocket` points) and the

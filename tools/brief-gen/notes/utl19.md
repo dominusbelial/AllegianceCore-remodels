@@ -1,0 +1,2 @@
+- Iron Coalition **miner** (utl19; Miner / Enh / Adv). An industrial work ship: ore hold, mining/collection gear at the front, heavy utility look rather than military. Follow the native texture for plating, markings and colours; IC style sheet for the detail vocabulary.
+- The look comes mostly from materials and lighting (baked AO, seams, wear come later): spend triangles on silhouette, bevels, the mining gear, nozzles and canopy, not on fine greeble.

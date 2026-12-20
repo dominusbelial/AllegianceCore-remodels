@@ -1,0 +1,544 @@
+# IC Fighter/Bomber | 158 | fig02ops1
+# Draw in native coordinates (span X, height Y, station Z increasing to nose).
+# Turn to Sculta's X,-Z,Y only here. All objects retain a common model origin.
+def finish(m) = m | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def plate(m,c=0.44) = finish(m | mat("hull",color=(c*0.94,c,c*0.98),metallic=0.15,roughness=0.55))
+def dark(m,c=0.21) = finish(m | mat("trim",color=(c*0.89,c,c*0.99),metallic=0.25,roughness=0.5))
+def steel(m,c=0.38) = finish(m | mat("metal",color=(c*0.94,c,c*1.04),metallic=0.9,roughness=0.28))
+def ivory(m) = finish(m | mat("marking",color=(0.79,0.82,0.81)))
+def yellow(m) = finish(m | mat("marking",color=(0.88,0.68,0.11)))
+def black(m) = finish(m | mat("marking",color=(0.08,0.095,0.1)))
+def armor(xd,yd,zd,x0,y0,z0,b=0.015) = box(xd,yd,zd,at=(x0,y0,z0)) | bevel(all,b)
+
+# P and S name the +X and -X parts. Reflect after UV layout.
+def opposite(m) = m | scale(-1,1,1) | pivot((0,0,0))
+def otherFin(m) = m | scale(-1,1,1) | move(-0.011,0,0) | pivot((0,0,0))
+def otherBell(m) = m | scale(-1,1,1) | move(0.022933,-0.005123,0.001726) | pivot((0,0,0))
+
+# Eight-sided cross sections: flat roof, chines and keel
+def rib(w,h,k,u,l,b,d) = [(-u,h),(u,h),(w,h-b),(w,k+d),(l,k),(-l,k),(-w,k+d),(-w,h-b)]
+
+# Forward lifting body and flared cheek sponsons
+citadel = dark(loft([
+ (-0.237,rib(0.553,0.063,-0.508,0.44,0.52,0.07,0.048)),
+ (0.075,rib(0.748,0.015,-0.625,0.437,0.716,0.405,0.032)),
+ (0.255,rib(0.75,0.061,-0.916,0.445,0.71,0.371,0.04)),
+ (0.677,rib(0.75,0.08,-0.92,0.446,0.723,0.274,0.031)),
+ (1.012,rib(0.75,0.059,-0.918,0.436,0.72,0.305,0.033)),
+ (1.277,rib(0.75,-0.078,-0.918,0.412,0.72,0.326,0.031)),
+ (1.51,rib(0.749,-0.235,-0.918,0.379,0.719,0.464,0.03)),
+ (1.55,rib(0.717,-0.242,-0.918,0.383,0.699,0.431,0.025)),
+ (1.84,rib(0.337,-0.32,-0.916,0.285,0.311,0.232,0.032))
+ ]),0.32)
+# Sloping dorsal shoulders, flat cap and stepped cowl
+mantle = plate(loft([
+ (-0.24,rib(0.55,0.78,-0.497,0.377,0.52,0.725,0.038)),
+ (0.01,rib(0.519,0.78,-0.508,0.34,0.48,0.712,0.04)),
+ (0.22,rib(0.508,0.781,-0.412,0.307,0.445,0.73,0.05)),
+ (0.728,rib(0.467,0.781,-0.217,0.224,0.4,0.669,0.045)),
+ (0.775,rib(0.46,0.78,-0.206,0.219,0.395,0.65,0.04)),
+ (0.879,rib(0.451,0.78,-0.18,0.113,0.361,0.682,0.038)),
+ (1.081,rib(0.438,0.494,-0.16,0.184,0.357,0.426,0.05)),
+ (1.16,rib(0.43,0.342,-0.169,0.23,0.36,0.3,0.044)),
+ (1.49,rib(0.4,-0.182,-0.455,0.29,0.32,0.034,0.055))
+ ]) | cut(cyl(0.046,0.49,segs=20,at=(0,0.658,1.12))),0.61)
+jaw = plate(loft([
+ (1.457,rib(0.399,-0.187,-0.9,0.29,0.315,0.04,0.1)),
+ (1.76,rib(0.355,-0.253,-0.918,0.283,0.306,0.296,0.106)),
+ (2.126,rib(0.291,-0.373,-0.916,0.262,0.27,0.219,0.068)),
+ (2.299,rib(0.308,-0.44,-0.916,0.255,0.277,0.236,0.048)),
+ (2.421,rib(0.24,-0.502,-0.851,0.172,0.202,0.157,0.04)),
+ (2.56,rib(0.16,-0.567,-0.763,0.135,0.142,0.038,0.031))
+ ]),0.365)
+# Canopy, incl. the steep forward windscreen down to the muzzle fairing
+canopy = finish(loft([
+ (1.024,rib(0.318,0.524,-0.252,0.187,0.276,0.134,0.045)),
+ (1.095,rib(0.321,0.499,-0.275,0.192,0.282,0.134,0.047)),
+ (1.68,rib(0.317,0.236,-0.301,0.19,0.29,0.128,0.067)),
+ (2.112,rib(0.29,0.034,-0.46,0.167,0.267,0.114,0.092)),
+ (2.33,rib(0.28,-0.162,-0.513,0.19,0.252,0.13,0.059)),
+ (2.419,rib(0.171,-0.244,-0.524,0.149,0.138,0.035,0.048))
+ ]) | mat("glass",color=(0.125,0.174,0.192),metallic=0.38,roughness=0.105))
+
+# Tail boom converges to the trail socket. Shallow facets keep the broad dorsal flat.
+boom = dark(loft([
+ (-2.616,rib(0.138,0.711,0.687,0.131,0.133,0.009,0.008)),
+ (-2.201,rib(0.169,0.712,0.395,0.153,0.149,0.022,0.03)),
+ (-2.028,rib(0.179,0.672,0.278,0.163,0.152,0.027,0.035)),
+ (-1.718,rib(0.18,0.602,0.169,0.158,0.159,0.031,0.038)),
+ (-1.522,rib(0.194,0.562,0.158,0.171,0.166,0.036,0.045)),
+ (-0.915,rib(0.203,0.576,0.133,0.177,0.173,0.033,0.057)),
+ (-0.785,rib(0.239,0.61,0.058,0.208,0.219,0.068,0.028)),
+ (-0.277,rib(0.409,0.755,-0.425,0.367,0.401,0.206,0.073)),
+ (-0.02,rib(0.39,0.73,-0.421,0.329,0.358,0.185,0.058)),
+ (0.34,rib(0.34,0.544,-0.301,0.274,0.29,0.118,0.052))
+ ]),0.235)
+def bed(w,h,k) = rib(w,h,k,w*0.55,w*0.816,h*0.91,0.034)
+tailBed = plate(loft([(-1.71,bed(0.317,0.174,-0.165)),(-0.789,bed(0.318,0.18,-0.166)),(-0.272,bed(0.498,0.237,-0.46)),(0.081,bed(0.478,0.354,-0.415))]),0.29)
+def cassette(zc) = armor(0.525,0.114,0.279,0,-0.147,zc,0.023)
+aftBay = dark(cassette(-1.578))
+foreBay = dark(cassette(-0.925))
+
+# Horizontal stabilizer and toe-in of the two pentagonal blades
+def chord(a,b,h,t) = [(-a,h),(-(a+b)/2,h+t*0.83),(-b,h),(-(a+b)/2,h-t)]
+tailplaneP = plate(loft([(0.114,chord(-2.095,-2.53,0.652,0.042)),(0.651,chord(-2.097,-2.321,0.64,0.027))]) | rot(0,90,0),0.39)
+tailplaneS = opposite(tailplaneP)
+def fin(m) = m | rot(0,-90,0) | rot(0,0,11.6) | move(0.766,0,0)
+ruddersP = dark(fin(extrude2d([(-1.989,1.031),(-2.14,0.19),(-2.654,0.141),(-2.949,0.586),(-2.409,1.222)],-0.012,0.012) | bevel(all,0.005)),0.245)
+ruddersS = otherFin(ruddersP)
+
+# Gull wings, shallow diamond section tapering into clipped tips
+wingSparsP = dark(loft([
+ (0.407,chord(0.99,0.289,0.095,0.066)),
+ (0.659,chord(0.929,0.277,0.112,0.054)),
+ (1.56,chord(0.702,0.205,0.181,0.031)),
+ (2.306,chord(0.516,0.147,0.235,0.012)),
+ (2.339,chord(0.507,0.18,0.239,0.011)),
+ (2.46,chord(0.312,0.301,0.248,0.004))
+ ]) | rot(0,90,0),0.31)
+wingSparsS = opposite(wingSparsP)
+
+# Faceted engine cans; chamfer the six longitudinal corners in section.
+def can(a,h,yc) = [(-0.11*a,yc+h),(0.11*a,yc+h),(0.93*a,yc+0.545*h),(a,yc+0.438*h),(a,yc-0.438*h),(0.93*a,yc-0.545*h),(0.11*a,yc-h),(-0.11*a,yc-h),(-0.93*a,yc-0.545*h),(-a,yc-0.438*h),(-a,yc+0.438*h),(-0.93*a,yc+0.545*h)]
+def pods(m) = m | move(1.067,0,0)
+def sleeve(ro,ri,z1,z2,n=28) = pipe(ro,ri,z2-z1,segs=n,at=(0,0,(z1+z2)/2))
+def drum(r,z1,z2,n=28) = cyl(r,z2-z1,segs=n,at=(0,0,(z1+z2)/2))
+_shell = loft([
+ (0.086,can(0.26,0.259,-0.51)),
+ (0.25,can(0.274,0.295,-0.514)),
+ (0.282,can(0.279,0.307,-0.516)),
+ (0.853,can(0.308,0.42,-0.534)),
+ (0.889,can(0.308,0.42,-0.535)),
+ (1.085,can(0.27,0.332,-0.551)),
+ (1.109,can(0.251,0.312,-0.552))
+ ])
+# Counterbore for the transverse launcher through the flank plate.
+_portBore = cyl(0.033,0.123,segs=16,axis=x,at=(0.297,-0.487,0.579))
+def bored(xc,yc) = pods(_shell | cut(_portBore) | cut(cyl(0.201,0.97,segs=32,at=(xc,yc,0.416))))
+nacellesP = plate(bored(0.00418,-0.51982),0.303)
+nacellesS = plate(bored(-0.018753,-0.518094) | scale(-1,1,1),0.303)
+engineRootsP = dark(armor(0.127,0.27,0.714,0.77,-0.53,0.658,0.036),0.24)
+engineRootsS = opposite(engineRootsP)
+
+# Recessed white throat. Axial opening continues into housing, clear in both FX directions.
+# Starboard offset after reflection is in Sculta coordinates.
+def bell(m) = m | smooth(36) | move(1.07118,-0.51982,-0.001216)
+lipsP = steel(bell(sleeve(0.233,0.206,0.06,0.127,40) | bevel(all,0.004)),0.5)
+lipsS = otherBell(lipsP)
+linersP = dark(bell(sleeve(0.209,0.191,0.074,0.181,40)),0.12)
+linersS = otherBell(linersP)
+seatsP = steel(bell(sleeve(0.195,0.164,0.112,0.15,40) | bevel(all,0.005)),0.4)
+seatsS = otherBell(seatsP)
+throatsP = finish(bell(drum(0.174,0.141,0.158,40)) | mat("exhaust",color=(1,1,1)))
+throatsS = otherBell(throatsP)
+def vane(i) = box(0.032,0.03,0.063) | rot(0,12,0) | move(0.197,0,0.097) | rot(0,0,15*i)
+statorsP = steel(bell(sleeve(0.206,0.186,0.085,0.126,32) | add([vane(i) for i in range(24)])),0.45)
+statorsS = otherBell(statorsP)
+
+# Intake drums set in the forward faces, with annular fan and spinner
+def intakes(m) = pods(m | move(0,-0.548,0) | smooth(38))
+intakeRecessP = dark(intakes(drum(0.16,1.101,1.122)),0.095)
+intakeRecessS = opposite(intakeRecessP)
+intakeRingP = steel(intakes(sleeve(0.179,0.147,1.095,1.136,32) | bevel(all,0.006)),0.43)
+intakeRingS = opposite(intakeRingP)
+def blade(i) = box(0.099,0.024,0.026) | rot(33,0,0) | move(0.098,0,1.12) | rot(0,0,22.5*i)
+fansP = steel(intakes(drum(0.059,1.096,1.139,24) | add([blade(i) for i in range(16)])),0.335)
+fansS = opposite(fansP)
+spinnersP = steel(intakes(revolve([(0,1.113),(0.064,1.113),(0.067,1.139),(0.052,1.158),(0.021,1.178),(0,1.178)],segs=24)),0.51)
+spinnersS = opposite(spinnersP)
+
+# Gun batteries. Both central receivers have through bores at the mount records.
+_receivers = steel(sleeve(0.044,0.027,-0.048,0.245,20) | smooth(35),0.295)
+receiversTop = _receivers | move(0,-0.92,0.658) | pivot((0,0,0))
+receiversChin = _receivers | move(0,-2.414,-0.683) | pivot((0,0,0))
+_gunJackets = dark(sleeve(0.048,0.033,0.16,0.251,20),0.18)
+gunJacketsTop = _gunJackets | move(0,-0.92,0.658) | pivot((0,0,0))
+gunJacketsChin = _gunJackets | move(0,-2.414,-0.683) | pivot((0,0,0))
+_barrels = steel(sleeve(0.036,0.022,0.222,0.483,20) | smooth(35),0.46)
+barrelsTop = _barrels | move(0,-0.92,0.658) | pivot((0,0,0))
+barrelsChin = _barrels | move(0,-2.414,-0.683) | pivot((0,0,0))
+_muzzleBrakes = steel(sleeve(0.039,0.026,0.421,0.484,20) | bevel(all,0.002),0.285)
+muzzleBrakesTop = _muzzleBrakes | move(0,-0.92,0.658) | pivot((0,0,0))
+muzzleBrakesChin = _muzzleBrakes | move(0,-2.414,-0.683) | pivot((0,0,0))
+def gunBands(zc) = sleeve(0.055,0.032,zc,zc+0.021,16)
+_coolingBands = steel(sleeve(0.043,0.028,0.071,0.255,16) | add([gunBands(i*0.03+0.076) for i in range(6)]),0.57)
+coolingBandsTop = _coolingBands | move(0,-0.92,0.658) | pivot((0,0,0))
+coolingBandsChin = _coolingBands | move(0,-2.414,-0.683) | pivot((0,0,0))
+
+# Forward cheek lances and underbelly missile tube
+def lances(m) = m | move(0.6,-0.839,0) | smooth(38)
+lanceMountP = dark(lances(drum(0.059,1.478,1.724,16)))
+lanceMountS = opposite(lanceMountP)
+lanceSleevesP = steel(lances(sleeve(0.034,0.018,1.715,1.893,16)),0.34)
+lanceSleevesS = opposite(lanceSleevesP)
+lanceBarrelsP = steel(lances(sleeve(0.025,0.012,1.866,2.065,16)),0.54)
+lanceBarrelsS = opposite(lanceBarrelsP)
+lanceMuzzlesP = dark(lances(sleeve(0.032,0.015,2.003,2.081,16)),0.19)
+lanceMuzzlesS = opposite(lanceMuzzlesP)
+
+# Swept launch guides: no structure crosses the forward release line.
+def guide(xc,yc,w,h) = [(xc-w,yc-h),(xc+w,yc-h),(xc+w,yc+h),(xc-w,yc+h)]
+launchShoesP = dark(loft([(1.486,guide(0.658,-0.811,0.075,0.047)),(1.66,guide(0.732,-0.818,0.041,0.037)),(1.975,guide(0.828,-0.774,0.018,0.016))]),0.26)
+launchShoesS = opposite(launchShoesP)
+launchGuidesP = steel(loft([(1.939,guide(0.832,-0.778,0.014,0.013)),(2.87,guide(0.283,-0.847,0.013,0.011))]),0.36)
+launchGuidesS = opposite(launchGuidesP)
+bombRack = dark(armor(0.092,0.094,0.234,0.019,-0.94,0.937,0.019))
+missileTube = steel(sleeve(0.033,0.017,1.032,1.069,20) | move(0.019,-1.014,0),0.312)
+missileLip = steel(sleeve(0.038,0.02,1.039,1.076,20) | bevel(all,0.002) | move(0.019,-1.014,0),0.472)
+
+# Pod-side guns, with transverse launcher ports at the two attachment records
+def flank(m) = m | move(1.454,-0.538,0) | smooth(35)
+sideCarriagesP = dark(armor(0.14,0.081,0.137,1.39,-0.55,0.716,0.014))
+sideCarriagesS = opposite(sideCarriagesP)
+def port(m) = m | rot(0,90,0) | move(1.345,-0.487,0.579)
+sidePortsP = steel(port(sleeve(0.046,0.024,-0.03,0.032,16)),0.55)
+sidePortsS = opposite(sidePortsP)
+outriggersP = dark(flank(drum(0.055,0.365,0.532,10)),0.25)
+outriggersS = opposite(outriggersP)
+breechesP = steel(flank(drum(0.045,0.522,0.855,12)),0.39)
+breechesS = opposite(breechesP)
+recoilP = dark(flank(sleeve(0.059,0.038,0.652,0.83,12)),0.18)
+recoilS = opposite(recoilP)
+railsP = steel(flank(sleeve(0.038,0.021,0.84,1.531,16)),0.48)
+railsS = opposite(railsP)
+railCapsP = plate(flank(revolve([(0,1.47),(0.042,1.47),(0.074,1.605),(0.064,1.648),(0,1.648)],segs=10) | cut(drum(0.031,1.45,1.7,16))),0.34)
+railCapsS = opposite(railCapsP)
+railMuzzlesP = steel(flank(sleeve(0.052,0.029,1.619,1.663,16)),0.27)
+railMuzzlesS = opposite(railMuzzlesP)
+
+# Five blink fixtures. Lens caps are solid-colour navlens, controlled by the game.
+def lamp(m,c) = finish(m | smooth(42) | mat("navlens",color=c,roughness=0.14))
+def socket(r) = revolve([(0,-0.04),(r*0.78,-0.04),(r,-0.016),(r,0),(r*0.79,0.006),(0,0.006)],segs=16) | smooth(35)
+def lens(r) = sphere(r,segs=16,rings=8) | scale(1,1,0.76)
+def wingLight(m) = m | rot(-49,0,0) | move(2.328,0.243,0.5)
+tipSocketsP = steel(wingLight(socket(0.029)),0.27)
+tipSocketsS = opposite(tipSocketsP)
+portBeacon = lamp(wingLight(lens(0.023)),(1,0,0))
+starboardBeacon = lamp(wingLight(lens(0.023)) | scale(-1,1,1),(0,1,0))
+def finLight(m) = m | rot(-90,0,0) | move(0.522,1.192,-2.41)
+finSocketsP = steel(finLight(socket(0.027)),0.38)
+finSocketsS = otherFin(finSocketsP)
+finBeaconsP = lamp(finLight(lens(0.02)),(1,1,1))
+finBeaconsS = otherFin(finBeaconsP)
+def keelLight(m) = m | rot(57,0,0) | move(0,-0.826,2.467)
+chinSocket = dark(keelLight(socket(0.048)))
+chinBeacon = lamp(keelLight(lens(0.033)),(1,1,1))
+
+# Frame tubes and lower blind armour along the two canopy sills
+def rail(path,r=0.016) = tube(path,r=r,segs=10) | smooth(38)
+longeronsP = plate(rail([(0.196,0.508,1.077),(0.19,0.233,1.68),(0.168,0.033,2.112),(0.175,-0.161,2.333),(0.151,-0.239,2.42),(0.142,-0.347,2.418)],0.017),0.69)
+longeronsS = opposite(longeronsP)
+sillsP = plate(rail([(0.325,0.251,1.095),(0.319,-0.05,1.68),(0.293,-0.245,2.112),(0.275,-0.321,2.332)],0.022),0.64)
+sillsS = opposite(sillsP)
+bow = plate(rail([(-0.318,-0.057,1.678),(-0.319,0.107,1.678),(-0.19,0.237,1.678),(0.19,0.237,1.678),(0.319,0.107,1.678),(0.318,-0.057,1.678)],0.016),0.72)
+header = plate(rail([(-0.321,0.219,1.098),(-0.32,0.372,1.098),(-0.185,0.508,1.098),(0.185,0.508,1.098),(0.32,0.372,1.098),(0.321,0.219,1.098)],0.025),0.56)
+
+# Bone-white mask over descending cheek facets
+templesP = plate(loft([
+ (1.118,[(0.289,0.238),(0.329,0.238),(0.473,0.046),(0.417,-0.145),(0.273,-0.094)]),
+ (1.498,[(0.285,0.034),(0.332,0.034),(0.416,-0.185),(0.382,-0.34),(0.28,-0.283)]),
+ (1.763,[(0.275,-0.083),(0.321,-0.083),(0.369,-0.281),(0.338,-0.393),(0.269,-0.322)]),
+ (2.127,[(0.252,-0.255),(0.303,-0.255),(0.309,-0.33),(0.293,-0.367),(0.244,-0.34)]),
+ (2.32,[(0.243,-0.303),(0.29,-0.303),(0.302,-0.456),(0.299,-0.527),(0.238,-0.517)])
+ ]),0.695)
+templesS = opposite(templesP)
+snout = plate(loft([(2.322,rib(0.282,-0.251,-0.528,0.206,0.217,0.084,0.04)),(2.421,rib(0.186,-0.305,-0.58,0.147,0.155,0.041,0.045)),(2.453,rib(0.167,-0.41,-0.595,0.145,0.13,0.036,0.057))]),0.53)
+
+# Relief plate conventions: side polygons use (station,height), deck uses (span,station)
+def sideSkin(poly,x0,x1) = extrude2d(poly,-x1,-x0) | rot(0,-90,0)
+def deck(poly,y0,y1) = extrude2d(poly,-y1,-y0) | rot(90,0,0)
+def patch(poly,x0=0.294) = sideSkin(poly,x0-0.035,x0+0.016) | bevel(all,0.004)
+eyeSocketsP = black(patch([(1.879,-0.389),(1.972,-0.356),(2.094,-0.37),(2.264,-0.492),(2.273,-0.55),(2.141,-0.53),(2.026,-0.443)],0.305))
+eyeSocketsS = opposite(eyeSocketsP)
+cheekFlashP = ivory(patch([(1.804,-0.411),(1.963,-0.454),(2.057,-0.543),(2.185,-0.576),(2.025,-0.604),(1.981,-0.535)],0.323))
+cheekFlashS = opposite(cheekFlashP)
+
+# Black gum line and paired crenellated tooth rows round the chin gun
+def bite(m) = m | rot(0,-29.7,0) | move(0.311,-0.681,2.288)
+gumP = bite(sideSkin([(-0.08,0.057),(0.042,0.123),(0.307,0.116),(0.327,-0.091),(0.112,-0.115),(-0.059,-0.068)],-0.074,0.006) | bevel(all,0.009)) | mat("marking",color=(0.084,0.094,0.094)) | rot(90,0,0) | unwrap() | pivot((0,0,0))
+gumS = opposite(gumP)
+def tooth(zz,hh,sgn) = sideSkin([(-0.029,0.029),(-0.012,0.006),(0.015,0.014),(0.028,0.042),(0.024,hh),(-0.019,hh-0.007)],-0.012,0.02) | bevel(all,0.004) | scale(1,sgn,1) | move(0,0,zz)
+upperFang1P = ivory(bite(tooth(0.006,0.069,1)))
+upperFang1S = opposite(upperFang1P)
+lowerFang1P = ivory(bite(tooth(0.006,0.063,-1)))
+lowerFang1S = opposite(lowerFang1P)
+upperFang2P = ivory(bite(tooth(0.071,0.09,1)))
+upperFang2S = opposite(upperFang2P)
+lowerFang2P = ivory(bite(tooth(0.071,0.075,-1)))
+lowerFang2S = opposite(lowerFang2P)
+upperFang3P = ivory(bite(tooth(0.136,0.097,1)))
+upperFang3S = opposite(upperFang3P)
+lowerFang3P = ivory(bite(tooth(0.136,0.09,-1)))
+lowerFang3S = opposite(lowerFang3P)
+upperFang4P = ivory(bite(tooth(0.201,0.1,1)))
+upperFang4S = opposite(upperFang4P)
+lowerFang4P = ivory(bite(tooth(0.201,0.08,-1)))
+lowerFang4S = opposite(lowerFang4P)
+upperFang5P = ivory(bite(tooth(0.266,0.091,1)))
+upperFang5S = opposite(upperFang5P)
+lowerFang5P = ivory(bite(tooth(0.266,0.067,-1)))
+lowerFang5S = opposite(lowerFang5P)
+frontGum = black(armor(0.33,0.186,0.05,0,-0.669,2.549,0.015) | cut(cyl(0.062,0.1,segs=20,at=(0,-0.683,2.55))))
+def incisor(x0,y0,h) = armor(0.046,h,0.035,x0,y0,2.571,0.008)
+topOuterP = ivory(incisor(0.132,-0.624,0.086))
+topOuterS = opposite(topOuterP)
+topInnerP = ivory(incisor(0.079,-0.624,0.076))
+topInnerS = opposite(topInnerP)
+bottomOuterP = ivory(incisor(0.132,-0.718,0.062))
+bottomOuterS = opposite(bottomOuterP)
+bottomInnerP = ivory(incisor(0.079,-0.719,0.061))
+bottomInnerS = opposite(bottomInnerP)
+
+# Dorsal dark channel; stepped vertebra motif from the centre strip of the map
+saddle = dark(deck([(-0.316,-0.224),(-0.236,0.56),(-0.175,0.672),(0.175,0.672),(0.236,0.56),(0.316,-0.224)],0.748,0.787) | bevel(all,0.009),0.21)
+def vertebra(w,h,yc,zc,a) = deck([(-w,-0.49*h),(-w*0.59,-0.29*h),(-w*0.26,-0.29*h),(0,-0.53*h),(w*0.26,-0.29*h),(w*0.59,-0.29*h),(w,-0.49*h),(w,0.32*h),(0.51*w,0.16*h),(0.24*w,0.16*h),(0.16*w,0.48*h),(-0.16*w,0.48*h),(-0.24*w,0.16*h),(-0.51*w,0.16*h),(-w,0.32*h)],-0.017,0.01) | bevel(all,0.001) | rot(a,0,0) | move(0,yc,zc)
+cervical = ivory(vertebra(0.201,0.36,0.788,0.367,0))
+scapula = ivory(vertebra(0.229,0.178,0.788,0.071,0))
+thorax = ivory(vertebra(0.244,0.176,0.788,-0.127,0))
+rib01 = ivory(vertebra(0.298,0.208,0.727,-0.38,-15.8))
+rib02 = ivory(vertebra(0.247,0.19,0.67,-0.58,-15.8))
+rib03 = ivory(vertebra(0.201,0.174,0.615,-0.779,-15.8))
+rib04 = ivory(vertebra(0.158,0.251,0.571,-1.062,1.3))
+rib05 = ivory(vertebra(0.151,0.245,0.566,-1.367,1.3))
+rib06 = ivory(vertebra(0.14,0.29,0.604,-1.718,12.35))
+rib07 = ivory(vertebra(0.134,0.262,0.675,-2.035,12.35))
+coccyx = ivory(vertebra(0.124,0.286,0.715,-2.39,0))
+
+# Curving rib ends along the boom cheeks
+def bone(xc,yc,zc,a,h,w) = sideSkin([(-0.44*w,0),(-0.52*w,-0.35*h),(-0.11*w,-0.73*h),(0.55*w,-h),(0.77*w,-0.91*h),(0.4*w,-0.49*h),(0.5*w,0)],-0.04,0.014) | bevel(all,0.005) | rot(0,a,0) | move(xc,yc,zc)
+ribAP = ivory(bone(0.371,0.689,-0.373,18,0.484,0.107))
+ribAS = opposite(ribAP)
+ribBP = ivory(bone(0.307,0.632,-0.578,18,0.463,0.103))
+ribBS = opposite(ribBP)
+ribCP = ivory(bone(0.239,0.568,-0.781,18,0.421,0.095))
+ribCS = opposite(ribCP)
+ribDP = ivory(bone(0.201,0.545,-1.057,0.9,0.302,0.092))
+ribDS = opposite(ribDP)
+ribEP = ivory(bone(0.196,0.534,-1.365,0.9,0.276,0.085))
+ribES = opposite(ribEP)
+ribFP = ivory(bone(0.181,0.562,-1.725,0.1,0.262,0.08))
+ribFS = opposite(ribFP)
+ribGP = ivory(bone(0.177,0.617,-2.02,3,0.212,0.064))
+ribGS = opposite(ribGP)
+
+# The wing skins follow the dihedral and diamond section. Breaks expose the dark spar.
+def skin(zf,za,yf,ya,t) = [(-zf,yf),(-za,ya),(-za,ya-t),(-zf,yf-t)]
+def bladeWing(a,p,b,q) = loft([(a,p),(b,q)]) | rot(0,90,0)
+innerLeadingP = plate(bladeWing(0.467,skin(0.964,0.641,0.093,0.149,0.017),1.174,skin(0.787,0.522,0.146,0.19,0.017)),0.28)
+innerLeadingS = opposite(innerLeadingP)
+outerLeadingP = plate(bladeWing(1.189,skin(0.783,0.517,0.148,0.191,0.017),2.302,skin(0.509,0.344,0.229,0.239,0.017)),0.244)
+outerLeadingS = opposite(outerLeadingP)
+innerAileronP = plate(bladeWing(0.484,skin(0.614,0.301,0.149,0.094,0.017),1.174,skin(0.494,0.25,0.188,0.146,0.017)),0.415)
+innerAileronS = opposite(innerAileronP)
+outerAileronP = plate(bladeWing(1.189,skin(0.491,0.249,0.189,0.147,0.017),2.298,skin(0.322,0.158,0.238,0.23,0.017)),0.361)
+outerAileronS = opposite(outerAileronP)
+
+# Pale swept feather and the open hook at the clipped tip
+featherBaseP = ivory(bladeWing(0.53,skin(0.595,0.472,0.161,0.142,0.017),1.28,skin(0.484,0.319,0.203,0.176,0.017)))
+featherBaseS = opposite(featherBaseP)
+featherBarbP = ivory(bladeWing(1.281,skin(0.484,0.317,0.203,0.176,0.017),1.715,skin(0.421,0.259,0.226,0.199,0.017)))
+featherBarbS = opposite(featherBarbP)
+featherTailP = ivory(bladeWing(1.714,skin(0.421,0.259,0.226,0.199,0.017),1.951,skin(0.234,0.192,0.22,0.212,0.017)))
+featherTailS = opposite(featherTailP)
+tipFlashP = ivory(loft([
+ (1.901,skin(0.246,0.193,0.223,0.213,0.017)),
+ (2.14,skin(0.212,0.167,0.234,0.23,0.017)),
+ (2.242,skin(0.337,0.171,0.247,0.235,0.016)),
+ (2.299,skin(0.49,0.171,0.24,0.237,0.017)),
+ (2.356,skin(0.451,0.247,0.243,0.24,0.017))
+ ]) | rot(0,90,0))
+tipFlashS = opposite(tipFlashP)
+wingFingersP = ivory(bladeWing(1.657,skin(0.465,0.375,0.224,0.212,0.017),1.806,skin(0.578,0.553,0.211,0.214,0.017)))
+wingFingersS = opposite(wingFingersP)
+
+# Recessed graphite fin inserts in the same plane as each canted blade
+def finPanel(poly) = fin(extrude2d(poly,-0.018,0.018) | bevel(all,0.006))
+finShoeP = plate(finPanel([(-2.191,0.224),(-2.638,0.183),(-2.852,0.524),(-2.476,0.478),(-2.122,0.596)]),0.325)
+finShoeS = otherFin(finShoeP)
+finVaneP = dark(finPanel([(-2.109,0.622),(-2.474,0.502),(-2.418,0.861),(-2.279,1.099),(-2.032,1.011)]),0.183)
+finVaneS = otherFin(finVaneP)
+finFlapP = plate(finPanel([(-2.498,0.51),(-2.862,0.557),(-2.897,0.593),(-2.419,1.156),(-2.307,1.111),(-2.444,0.865)]),0.26)
+finFlapS = otherFin(finFlapP)
+finHingesP = steel(fin(drum(0.047,-0.035,0.035,12) | move(-2.461,0.566,0)),0.385)
+finHingesS = otherFin(finHingesP)
+finBushesP = dark(fin(drum(0.028,-0.042,0.042,8) | move(-2.461,0.566,0)),0.116)
+finBushesS = otherFin(finBushesP)
+
+# Single asymmetric yellow tab on the narrow tailplane
+tailTab = yellow(deck([(-0.549,-2.329),(-0.482,-2.344),(-0.411,-2.119),(-0.477,-2.12)],0.633,0.69) | bevel(all,0.005))
+
+# Segmented nacelle armour and aft chevrons
+skirtsP = dark(pods(loft([(0.083,guide(0.255,-0.51,0.016,0.112)),(0.251,guide(0.264,-0.514,0.017,0.131))])),0.108)
+skirtsS = opposite(skirtsP)
+def warningBar(yc) = pods(loft([(0.09,guide(0.266,yc,0.017,0.016)),(0.244,guide(0.278,yc+0.031,0.018,0.017))]))
+stripeOneP = yellow(warningBar(-0.612))
+stripeOneS = opposite(stripeOneP)
+stripeTwoP = yellow(warningBar(-0.55))
+stripeTwoS = opposite(stripeTwoP)
+stripeThreeP = yellow(warningBar(-0.488))
+stripeThreeS = opposite(stripeThreeP)
+stripeFourP = yellow(warningBar(-0.426))
+stripeFourS = opposite(stripeFourP)
+
+# Facet wrappers carry the yellow bars over the top and belly
+def band(xc,yc,xw,yw,h) = [(xc-xw,yc+yw),(xc+xw,yc-yw),(xc+xw,yc-yw-h),(xc-xw,yc+yw-h)]
+def chevron(xc,w,zoff) = loft([(0.091+zoff*0.59,band(xc,-0.24-xc*0.493+zoff,w,w*0.493,0.031)),(0.24-zoff*0.59,band(xc+0.059,-0.202-(xc+0.059)*0.554+zoff,w,w*0.554,0.031))])
+def lower(m) = pods(m | scale(1,-1,1) | move(0,-1.024,0))
+blackBeltP = black(pods(chevron(0.091,0.088,0)))
+blackBeltS = opposite(blackBeltP)
+upperBandsP = yellow(pods(chevron(0.133,0.022,0.012)))
+upperBandsS = opposite(upperBandsP)
+upperBandsInnerP = yellow(pods(chevron(0.046,0.022,0.012)))
+upperBandsInnerS = opposite(upperBandsInnerP)
+lowerBeltP = black(lower(chevron(0.091,0.088,0)))
+lowerBeltS = opposite(lowerBeltP)
+lowerBandsP = yellow(lower(chevron(0.133,0.022,0.012)))
+lowerBandsS = opposite(lowerBandsP)
+lowerBandsInnerP = yellow(lower(chevron(0.046,0.022,0.012)))
+lowerBandsInnerS = opposite(lowerBandsInnerP)
+def shoulder(x1,x2,y1,y2,z1,z2) = loft([(z1,band(x1,y1,0.102,0.061,0.033)),(z2,band(x2,y2,0.102,0.068,0.033))])
+aftShellP = plate(pods(shoulder(0.144,0.149,-0.28,-0.247,0.265,0.508)),0.386)
+aftShellS = opposite(aftShellP)
+frontShellP = plate(pods(shoulder(0.149,0.16,-0.245,-0.198,0.521,0.847)),0.435)
+frontShellS = opposite(frontShellP)
+aftShellInnerP = plate(pods(shoulder(0.144,0.149,-0.28,-0.247,0.265,0.508) | scale(-1,1,1)),0.344)
+aftShellInnerS = opposite(aftShellInnerP)
+frontShellInnerP = plate(pods(shoulder(0.149,0.16,-0.245,-0.198,0.521,0.847) | scale(-1,1,1)),0.375)
+frontShellInnerS = opposite(frontShellInnerP)
+sideDoorsP = plate(pods(loft([(0.282,guide(0.273,-0.52,0.016,0.12)),(0.506,guide(0.28,-0.522,0.017,0.142))])),0.327)
+sideDoorsS = opposite(sideDoorsP)
+innerBlackBeltP = black(pods(chevron(0.091,0.088,0) | scale(-1,1,1)))
+innerBlackBeltS = opposite(innerBlackBeltP)
+innerUpperBandsP = yellow(pods(chevron(0.133,0.022,0.012) | scale(-1,1,1)))
+innerUpperBandsS = opposite(innerUpperBandsP)
+innerUpperBandsInnerP = yellow(pods(chevron(0.046,0.022,0.012) | scale(-1,1,1)))
+innerUpperBandsInnerS = opposite(innerUpperBandsInnerP)
+innerLowerBeltP = black(lower(chevron(0.091,0.088,0) | scale(-1,1,1)))
+innerLowerBeltS = opposite(innerLowerBeltP)
+innerLowerBandsP = yellow(lower(chevron(0.133,0.022,0.012) | scale(-1,1,1)))
+innerLowerBandsS = opposite(innerLowerBandsP)
+innerLowerBandsInnerP = yellow(lower(chevron(0.046,0.022,0.012) | scale(-1,1,1)))
+innerLowerBandsInnerS = opposite(innerLowerBandsInnerP)
+
+# Shoulder cladding. Each section key gives the roof edge and the wing root.
+def scute(xa,ya,xb,yb) = [(xa-0.026,ya),(xa+0.012,ya),(xb+0.013,yb),(xb-0.041,yb)]
+def flankPlate(za,pa,zb,pb) = loft([(za,pa),(zb,pb)]) | bevel(all,0.007)
+shoulderAP = plate(flankPlate(-0.231,scute(0.38,0.749,0.516,0.143),0.058,scute(0.338,0.749,0.496,0.156)),0.478)
+shoulderAS = opposite(shoulderAP)
+shoulderBP = plate(flankPlate(0.071,scute(0.336,0.749,0.496,0.156),0.41,scute(0.283,0.749,0.46,0.18)),0.553)
+shoulderBS = opposite(shoulderBP)
+shoulderCP = plate(flankPlate(0.422,scute(0.281,0.749,0.46,0.18),0.76,scute(0.234,0.749,0.448,0.18)),0.64)
+shoulderCS = opposite(shoulderCP)
+
+# Armoured service hatch in the sloping shoulder
+def hatchFit(m) = m | rot(0,-8,0) | rot(0,0,16.7) | move(0.411,0.435,0.255)
+hatchFrameP = dark(hatchFit(sideSkin([(-0.122,0.111),(-0.091,0.179),(0.089,0.179),(0.12,0.119),(0.12,-0.153),(-0.122,-0.153)],-0.058,0.004) | bevel(all,0.009)),0.219)
+hatchFrameS = opposite(hatchFrameP)
+hatchCoverP = plate(hatchFit(armor(0.041,0.269,0.201,-0.004,-0.001,0,0.012)),0.49)
+hatchCoverS = opposite(hatchCoverP)
+hatchLatchP = steel(hatchFit(armor(0.033,0.049,0.092,0.018,-0.065,0,0.006)),0.33)
+hatchLatchS = opposite(hatchLatchP)
+def bolt(yc,zc) = cyl(0.016,0.033,segs=6,axis=x,at=(0.013,yc,zc))
+studAP = steel(hatchFit(bolt(0.094,-0.065)),0.67)
+studAS = opposite(studAP)
+studBP = steel(hatchFit(bolt(0.094,0.065)),0.67)
+studBS = opposite(studBP)
+studCP = steel(hatchFit(bolt(-0.094,-0.065)),0.67)
+studCS = opposite(studCP)
+studDP = steel(hatchFit(bolt(-0.094,0.065)),0.67)
+studDS = opposite(studDP)
+
+# Pale sill expands into the crest of the intake guard
+rootFairingP = plate(flankPlate(0.698,scute(0.468,0.091,0.742,-0.178),1.009,scute(0.451,0.077,0.741,-0.234)),0.442)
+rootFairingS = opposite(rootFairingP)
+cheekGuardP = plate(flankPlate(1.023,scute(0.453,0.074,0.74,-0.238),1.261,scute(0.43,-0.049,0.742,-0.39)),0.582)
+cheekGuardS = opposite(cheekGuardP)
+cheekGuardFrontP = plate(flankPlate(1.275,scute(0.428,-0.055,0.739,-0.394),1.493,scute(0.403,-0.197,0.735,-0.672)),0.656)
+cheekGuardFrontS = opposite(cheekGuardFrontP)
+def cheek(m) = m | rot(0,-52.6,0) | move(0.553,-0.771,1.678)
+cheekMaskP = dark(cheek(sideSkin([(-0.228,0.047),(-0.106,0.175),(0.143,0.226),(0.216,0.178),(0.226,-0.123),(-0.215,-0.122)],-0.049,0.019) | bevel(all,0.009)),0.214)
+cheekMaskS = opposite(cheekMaskP)
+scrollP = ivory(cheek(sideSkin([(-0.206,0.078),(-0.112,0.154),(0.1,0.208),(0.159,0.17),(0.201,0.049),(0.123,0.114),(0.048,0.133),(-0.046,0.101),(-0.014,0.041),(0.053,0.037),(-0.041,0.021),(-0.147,0.057)],-0.011,0.033) | bevel(all,0.004)))
+scrollS = opposite(scrollP)
+
+# Pair of white dots below the cheek scroll on the native map
+lightWellP = dark(cheek(armor(0.062,0.102,0.187,0.016,-0.063,0.113,0.015)),0.106)
+lightWellS = opposite(lightWellP)
+def pinLight(zz) = finish(cheek(cyl(0.026,0.024,segs=12,axis=x,at=(0.048,-0.064,zz))) | mat("glow",color=(0.84,0.85,0.81),emissive=(0.61,0.61,0.55)))
+landingLampAP = pinLight(0.072)
+landingLampAS = opposite(landingLampAP)
+landingLampBP = pinLight(0.152)
+landingLampBS = opposite(landingLampBP)
+
+# Flanged guide attachments, cowl fasteners and ejector ribs
+railAnchorsP = steel(armor(0.086,0.067,0.099,0.724,-0.816,1.651,0.012),0.4)
+railAnchorsS = opposite(railAnchorsP)
+railStrutsP = steel(rail([(0.605,-0.84,1.736),(0.747,-0.822,1.731)],0.018),0.31)
+railStrutsS = opposite(railStrutsP)
+def socketBolt(i) = pods(drum(0.02,1.09,1.122,6) | move(0.213*cos(i*pi/3),-0.549+0.213*sin(i*pi/3),0))
+studIntakeAP = steel(socketBolt(0),0.52)
+studIntakeAS = opposite(studIntakeAP)
+studIntakeBP = steel(socketBolt(1),0.52)
+studIntakeBS = opposite(studIntakeBP)
+studIntakeCP = steel(socketBolt(2),0.52)
+studIntakeCS = opposite(studIntakeCP)
+studIntakeDP = steel(socketBolt(3),0.52)
+studIntakeDS = opposite(studIntakeDP)
+studIntakeEP = steel(socketBolt(4),0.52)
+studIntakeES = opposite(studIntakeEP)
+studIntakeFP = steel(socketBolt(5),0.52)
+studIntakeFS = opposite(studIntakeFP)
+
+# Footprint of the striped ventral service wheel, just ahead of the missile rail
+def belly(m) = m | rot(90,0,0) | move(0,-0.906,1.397)
+servicePlate = plate(belly(drum(0.317,-0.048,0.019,8) | bevel(all,0.012)),0.376)
+wheelWell = dark(belly(drum(0.266,0.005,0.023,16)),0.142)
+wheelBand = steel(belly(sleeve(0.277,0.241,0.002,0.032,24) | bevel(all,0.005)),0.34)
+iris = dark(belly(drum(0.138,0.011,0.037,12) | bevel(all,0.004)),0.224)
+def irisBlade(i) = belly(extrude2d([(0.112,0.079),(0.218,-0.061),(0.231,-0.012),(0.128,0.119)],0.015,0.036) | rot(0,0,i*60))
+irisA = yellow(irisBlade(0))
+irisB = yellow(irisBlade(1))
+irisC = yellow(irisBlade(2))
+irisD = yellow(irisBlade(3))
+irisE = yellow(irisBlade(4))
+irisF = yellow(irisBlade(5))
+keelPanelP = plate(armor(0.403,0.052,0.713,0.393,-0.897,0.735,0.018),0.352)
+keelPanelS = opposite(keelPanelP)
+keelLatchP = steel(armor(0.063,0.053,0.195,0.532,-0.905,0.665,0.01),0.249)
+keelLatchS = opposite(keelLatchP)
+
+# Aft maintenance grilles and cassette lip seals
+aftSeal = steel(armor(0.416,0.034,0.19,0,-0.196,-1.579,0.011),0.339)
+foreSeal = steel(armor(0.416,0.034,0.19,0,-0.196,-0.928,0.011),0.339)
+lowerFlanksP = dark(sideSkin([(-1.655,0.028),(-1.546,0.138),(-0.901,0.138),(-0.805,0.028),(-0.82,-0.063),(-1.65,-0.063)],0.205,0.321) | bevel(all,0.014),0.178)
+lowerFlanksS = opposite(lowerFlanksP)
+def slot(zz) = armor(0.037,0.139,0.039,0,0,0,0.006) | rot(24,0,0) | move(0.322,0.036,zz)
+louvre1P = steel(slot(-1.594+0.08*1),0.367)
+louvre1S = opposite(louvre1P)
+louvre2P = steel(slot(-1.594+0.08*2),0.367)
+louvre2S = opposite(louvre2P)
+louvre3P = steel(slot(-1.594+0.08*3),0.367)
+louvre3S = opposite(louvre3P)
+louvre4P = steel(slot(-1.594+0.08*4),0.367)
+louvre4S = opposite(louvre4P)
+louvre5P = steel(slot(-1.594+0.08*5),0.367)
+louvre5S = opposite(louvre5P)
+louvre6P = steel(slot(-1.594+0.08*6),0.367)
+louvre6S = opposite(louvre6P)
+louvre7P = steel(slot(-1.594+0.08*7),0.367)
+louvre7S = opposite(louvre7P)
+louvre8P = steel(slot(-1.594+0.08*8),0.367)
+louvre8S = opposite(louvre8P)
+
+# Removable pilot furniture. Native eye is at (0,0.095,1.704).
+def cab(m,c=0.18) = finish(m | mat("cockpit",color=(c*0.94,c,c),roughness=0.65))
+seat = cab(armor(0.288,0.086,0.328,0,-0.155,1.671,0.026),0.232)
+backRest = cab(armor(0.268,0.311,0.082,0,0,0,0.023) | rot(-9,0,0) | move(0,-0.011,1.507),0.325)
+headRest = cab(armor(0.17,0.136,0.088,0,0.163,1.489,0.028))
+console = cab(armor(0.401,0.131,0.142,0,-0.147,1.979,0.026),0.275)
+dashboard = cab(armor(0.319,0.078,0.045,0,-0.121,1.91,0.011),0.087)
+instrument = cab(armor(0.128,0.05,0.015,0,-0.121,1.886,0.005),0.402)
+stick = cab(cyl(0.018,0.125,axis=y,segs=10,at=(0,-0.105,1.844)),0.26)
+grip = cab(armor(0.051,0.071,0.054,0,-0.049,1.841,0.008))
+pedestal = cab(armor(0.079,0.125,0.197,-0.176,-0.136,1.723,0.014),0.249)
+throttle = cab(cyl(0.029,0.096,axis=x,segs=10,at=(-0.176,-0.061,1.748)),0.345)

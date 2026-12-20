@@ -1,0 +1,2 @@
+- Iron Coalition fighter-class hull (wc_ichvy). Follow the native texture for plating, markings and colours; IC style sheet for the detail vocabulary.
+- The look comes mostly from materials and lighting (baked AO, seams, wear come later in the converter): spend triangles on silhouette, bevels, nozzles, canopy and weapons, not on fine greeble.

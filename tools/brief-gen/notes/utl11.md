@@ -1,0 +1,2 @@
+- Iron Coalition **constructor** (utl11; used by both the Lg constructors, length 85, and the Sm constructors, length 42.5 — the same mesh at two scales, so detail must read at both). An industrial builder: cargo/assembly frame, utility arms or cranes, heavy work-ship look. Follow the native texture for plating, markings and colours; IC style sheet for the detail vocabulary.
+- The look comes mostly from materials and lighting (baked AO, seams, wear come later): spend triangles on silhouette, bevels, frame members, nozzles and canopy, not on fine greeble.

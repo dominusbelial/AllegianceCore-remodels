@@ -259,9 +259,14 @@ for m in side.get("mounts", []):
         fwd = cvh_fwd(fr["forward"]) if fr else Vector((0, 0, 1))
         dn = near(bvh_all, pos)
         front = ray(bvh_all, pos + fwd * 0.02 * R, fwd, 0.05 * R)
-        res("D1 " + name, dn <= 0.02 * R and front is None,
-            "muzzle: nearest geometry %.4f (<= %.4f); clear along fire direction %s for %.3f: %s"
-            % (dn, 0.02 * R, tuple(round(x, 2) for x in fwd), 0.05 * R, "yes" if front is None else "blocked at %.4f" % front))
+        # D1 amendment 2026-12-19: some native mounts float off the native mesh (and outside its collision); then the
+        # muzzle only has to be as close as native's own geometry is (+0.5 % R), like floating lights (L2).
+        dnat = nat["bvh"].find_nearest(Vector(pos))[3]
+        lim = max(0.02 * R, dnat + 0.005 * R)
+        res("D1 " + name, dn <= lim and front is None,
+            "muzzle: nearest geometry %.4f (<= %.4f%s); clear along fire direction %s for %.3f: %s"
+            % (dn, lim, "" if lim == 0.02 * R else ", native itself is %.4f away" % dnat,
+               tuple(round(x, 2) for x in fwd), 0.05 * R, "yes" if front is None else "blocked at %.4f" % front))
     elif kind == "Turret":
         dn = near(bvh_all, pos)
         res("D2 " + name, dn <= 0.01 * R * 3, "turret pivot: nearest geometry %.4f (housing expected within %.4f)" % (dn, 0.03 * R))

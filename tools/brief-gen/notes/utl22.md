@@ -1,0 +1,2 @@
+- Iron Coalition **lifepod** (utl22, length 4): the escape pod a pilot ejects in. Tiny and seen up close by its own pilot: a compact armoured capsule with a small canopy/viewport, thrusters and a beacon light. Follow the native texture for plating, markings and colours; IC style sheet for the detail vocabulary.
+- Keep it simple and readable at its size: silhouette, bevels, viewport and thruster nozzles; no fine greeble.

@@ -1,0 +1,669 @@
+# wc_icfig / Enh Fighter 414
+# All dimensions in raw mdl units. Turn +90 about X at the material boundary:
+# (x, height, station) -> (x, -station, height) -> glTF (x, height, station).
+def finish(m)=m | rot(90,0,0) | unwrap() | pivot((0,0,0))
+def plate(m,c)=finish(m | mat("hull",color=c,metallic=.16,roughness=.52))
+def dark(m,c)=finish(m | mat("trim",color=c,metallic=.26,roughness=.46))
+def steel(m,c)=finish(m | mat("metal",color=c,metallic=.82,roughness=.29))
+def insignia(m,c)=finish(m | mat("marking",color=c,metallic=.14))
+def lens(m,c)=finish(m | mat("navlens",color=c,roughness=.17))
+def mask(m)=finish(m | mat("exhaust",color=(1,1,1)))
+def cabin(m,c)=finish(m | mat("cockpit",color=c))
+def lamp(m)=finish(m | mat("glow",color=(.81,.87,.8),emissive=(.6,.69,.57)))
+_sage=(.54,.58,.54)
+_light=(.61,.65,.6)
+_mid=(.46,.51,.48)
+_slate=(.275,.34,.33)
+_teal=(.22,.28,.275)
+_deep=(.135,.18,.18)
+_gap=(.075,.095,.10)
+_iron=(.31,.34,.335)
+_edge=(.52,.56,.54)
+_gold=(.88,.717,.048)
+def block(a,b,d,r,x,y,z)=box(a,b,d) | bevel(all,r) | move(x,y,z)
+def ring(r,h,n,x,y,z)=cyl(r,h,segs=n,at=(x,y,z))
+def spin(profile,n,x,y,z)=revolve(profile,segs=n) | move(x,y,z)
+def pair(m,s)=m | scale(s,1,1)
+
+# Broad armoured tub, chine and chin block. Each station sets keel, belt and shoulder.
+def tub(z,b,u,v,t,w,a)=(z,[(-w+.023,b),(w-.023,b),(w,b+.023),(w,u),(a,v),(a-.024,t),(.024-a,t),(-a,v),(-w,u),(-w,b+.023)])
+keel=plate(loft([
+ tub(-.235,-.509,-.479,-.399,-.383,.55,.50),
+ tub(.079,-.632,-.591,-.257,-.24,.744,.559),
+ tub(.25,-.919,-.615,-.188,-.169,.75,.52),
+ tub(.68,-.918,-.166,.014,.035,.751,.505),
+ tub(1.009,-.919,-.219,.033,.06,.75,.461),
+ tub(1.273,-.919,-.383,-.045,-.015,.751,.427),
+ tub(1.525,-.918,-.686,-.427,-.385,.747,.389),
+ tub(1.83,-.92,-.631,-.48,-.448,.343,.322),
+ tub(2.291,-.918,-.685,-.532,-.511,.302,.28),
+ tub(2.551,-.765,-.65,-.588,-.562,.164,.15)
+]),_sage)
+
+# Ribbed central fairing. The roof narrows into a gun saddle at the windscreen.
+def spine(z,b,w,u,a,t,r)=(z,[(-w+.027,b),(w-.027,b),(w,u),(a,t-.026),(r,t),(-r,t),(-a,t-.026),(-w,u)])
+bridge=dark(loft([
+ spine(-.245,-.502,.554,-.412,.386,.782,.362),
+ spine(.014,-.49,.54,-.069,.358,.782,.328),
+ spine(.222,-.412,.509,.041,.329,.783,.303),
+ spine(.715,-.297,.475,.106,.234,.783,.208),
+ spine(.778,-.29,.459,.117,.216,.781,.19),
+ spine(.873,-.31,.451,.104,.171,.777,.112),
+ spine(1.086,-.42,.443,.066,.313,.342,.288),
+ spine(1.5,-.54,.399,-.251,.299,-.063,.268),
+ spine(1.766,-.66,.352,-.421,.272,-.109,.244),
+ spine(2.073,-.68,.293,-.5,.276,-.255,.252),
+ spine(2.327,-.7,.28,-.512,.265,-.351,.241),
+ spine(2.419,-.678,.174,-.5,.163,-.282,.138)
+]),_slate)
+
+# Pressurized glazing, peaked panes and chamfered sill.
+def hood(z,b,w,h,r,t)=(z,[(-w+.018,b),(w-.018,b),(w,b+.021),(w,h),(r,t-.012),(r-.022,t),(.022-r,t),(-r,t-.012),(-w,h),(-w,b+.021)])
+canopy=finish(loft([
+ hood(1.033,-.17,.315,.367,.196,.526),
+ hood(1.099,-.179,.317,.353,.192,.497),
+ hood(1.651,-.254,.314,.119,.191,.252),
+ hood(1.71,-.27,.31,.099,.191,.224),
+ hood(2.068,-.416,.291,-.077,.17,.06),
+ hood(2.136,-.46,.282,-.121,.164,.025),
+ hood(2.326,-.513,.265,-.29,.17,-.158),
+ hood(2.411,-.53,.171,-.315,.149,-.249)
+]) | mat("glass",color=(.084,.154,.167),roughness=.1,metallic=.29))
+
+# Tapering tail boom and stepped low equipment rack.
+boom=dark(loft([
+ spine(-2.613,.633,.139,.658,.135,.696,.118),
+ spine(-2.204,.359,.175,.435,.165,.698,.147),
+ spine(-2.03,.275,.18,.39,.167,.678,.144),
+ spine(-1.72,.128,.196,.224,.189,.605,.166),
+ spine(-1.523,.073,.199,.163,.192,.564,.171),
+ spine(-.915,.041,.219,.152,.202,.578,.182),
+ spine(-.272,-.432,.498,.031,.381,.757,.351),
+ spine(.037,-.424,.468,.12,.369,.751,.34)
+]) | move(-.004,0,0),_teal)
+rack=dark(loft([
+ spine(-1.716,-.197,.316,.014,.199,.175,.169),
+ spine(-1.44,-.197,.316,.014,.199,.17,.169),
+ spine(-1.385,-.165,.302,.015,.202,.168,.175),
+ spine(-1.114,-.165,.302,.015,.205,.16,.18),
+ spine(-1.06,-.196,.317,.014,.205,.154,.18),
+ spine(-.788,-.196,.318,.015,.215,.157,.19),
+ spine(-.259,-.462,.503,-.198,.431,.185,.382)
+]),_deep)
+
+# Swept wing, thin wedge at the tips. Sketch in (-station,height) along X.
+def foil(x,f,r,y,h)=(x,[(-f,y),(-f+.057,y-h*.48),(-r-.084,y-h*.42),(-r,y),(-r-.081,y+h*.42),(-f+.105,y+h*.52)])
+def wing(s)=loft([
+ foil(.38,.987,.302,.093,.096),foil(.562,.943,.284,.096,.097),
+ foil(1.895,.523,.148,.227,.015),foil(1.935,.508,.18,.23,.013),
+ (2.056,[(-.319,.247),(-.315,.243),(-.30,.244),(-.297,.247),(-.301,.25),(-.313,.251)])]) | rot(0,90,0) | scale(s,1,1)
+portWing=dark(wing(1),_teal)
+starboardWing=dark(wing(-1) | move(-.005,0,0),_teal)
+def tailWing(s)=loft([foil(.023,-2.104,-2.554,.652,.071),foil(.666,-2.098,-2.331,.647,.056)]) | rot(0,90,0) | scale(s,1,1)
+tailPlaneP=plate(tailWing(1),_mid)
+tailPlaneS=plate(tailWing(-1),_mid)
+# Canted fins. Sketch in (x,-station) at successive heights.
+def finRow(y,x,f,r,w)=(y,[(x,f),(x+w,f+.105),(x+w*.68,r-.065),(x,r),(x-w*.65,r-.064),(x-w,f+.11)])
+def fin(s)=loft([
+ finRow(.141,.742,2.165,2.65,.018),finRow(.19,.731,2.139,2.686,.019),
+ finRow(.577,.648,2.065,2.82,.018),finRow(1.007,.557,1.988,2.58,.013),
+ (1.18,[(.52,2.324),(.531,2.35),(.529,2.417),(.522,2.428),(.515,2.416),(.513,2.355)])]) | rot(-90,0,0) | scale(s,1,1)
+rudderP=dark(fin(1),_slate)
+rudderS=dark(fin(-1) | move(-.011,-.003,0),_slate)
+
+# Hexagonal nacelles, flared behind the face, taper to the thrust rings.
+def hexRow(z,x,y,w,h)=(z,[(x,y-h),(x+w,y-h*.5),(x+w,y+h*.5),(x,y+h),(x-w,y+h*.5),(x-w,y-h*.5)])
+def pod(s,x,z)=loft([
+ hexRow(z+.008,x,-.52,.263,.266),
+ hexRow(.264,1.067,-.516,.274,.306),
+ hexRow(.87,1.067,-.534,.309,.423),
+ hexRow(.906,1.066,-.537,.306,.425),
+ hexRow(1.088,1.042,-.551,.269,.337),
+ hexRow(1.107,1.041,-.553,.257,.319)
+ ]) | cut(ring(.205,.88,24,x,-.52,.353)) | scale(s,1,1)
+podP=plate(pod(1,1.071,.059),_mid)
+podS=plate(pod(-1,1.048,.064),_mid)
+
+# Gun foundations with tapered side sleeves.
+def barrel(x,y,z)=spin([(.049,-.44),(.048,-.27),(.044,-.21),(.033,-.175),(.03,-.027),(.034,-.021),(.034,0),(.019,0),(.018,-.073),(0,-.073)],16,x,y,z)
+def lance(s)=spin([(.042,1.34),(.041,2.30),(.076,2.433),(.073,2.455),(.061,2.49),(.038,2.489)],10,s*.461,-.324,0)
+railP=steel(lance(1),_iron)
+railS=steel(lance(-1),_iron)
+gunP=steel(barrel(.461,-.324,2.69),_iron)
+gunS=steel(barrel(-.461,-.324,2.688),_iron)
+chinGun=steel(barrel(0,-.687,2.866),_iron)
+dorsalGun=steel(barrel(0,.655,1.399),_iron)
+launcher=dark(block(.131,.066,.42,.012,.019,-.935,.786),_deep)
+
+# Open engine bores through the smoke corridor. Nested lip, vanes and
+# neutral annular throttle mask leave the central passage empty.
+def bell(s,x,z)=spin([(.216,.126),(.237,.073),(.238,.021),(.232,.004),(.224,.004),(.209,.004),(.197,.008),(.189,.037),(.17,.074),(.171,.121),(.216,.126)],24,x,-.52,z) | scale(s,1,1)
+def throat(s,x,z)=spin([(.182,.089),(.181,.073),(.164,.061),(.114,.092),(.068,.151),(.059,.184),(.055,.214),(.058,.225),(.076,.216),(.124,.119),(.182,.089)],24,x,-.52,z) | scale(s,1,1)
+bellP=steel(bell(1,1.071,.059),_iron)
+bellS=steel(bell(-1,1.048,.064),_iron)
+throttleP=mask(throat(1,1.071,.059))
+throttleS=mask(throat(-1,1.048,.064))
+
+# Navigation lamps, cast mounting cups and coloured optics.
+def glassCap(x,y,z)=sphere(.023,segs=12,rings=6) | scale(1,.72,1) | move(x,y,z)
+def socket(x,y,z)=ring(.032,.024,12,0,0,0) | rot(-90,0,0) | move(x,y,z)
+wingMountP=steel(socket(1.916,.24,.488),_iron)
+wingMountS=steel(socket(-1.92,.24,.488),_iron)
+portRed=lens(glassCap(1.916,.252,.488),(1,0,0))
+starboardGreen=lens(glassCap(-1.92,.252,.488),(0,1,0))
+finMountP=steel(socket(.521,1.173,-2.38),_iron)
+finMountS=steel(socket(-.532,1.171,-2.379),_iron)
+finWhiteP=lens(glassCap(.521,1.188,-2.38),(1,1,1))
+finWhiteS=lens(glassCap(-.532,1.186,-2.379),(1,1,1))
+chinMount=steel(socket(-.001,-.81,2.464),_iron)
+chinWhite=lens(glassCap(-.001,-.826,2.464),(1,1,1))
+
+# Webs transfer nacelle loads into the belly tub.
+def slab(a,b,c,d,t)=sheet([[a,b],[d,c]],t=t)
+def web(s)=block(.19,.266,.623,.042,s*.75,-.528,.621)
+webP=dark(web(1),_teal)
+webS=dark(web(-1),_teal)
+
+# Missile rail under the keel with hollow forward collar.
+# The 0.019 lip radius leaves the mouth clear of the keel and inside the hull at missemt.
+receiver=plate(block(.158,.037,.37,.009,.019,-.921,.747),_mid)
+launchTube=steel(spin([(.014,-.21),(.0155,-.076),(.015,-.066),(.0155,-.021),(.0155,-.014),(.019,0),(.013,0),(.0125,-.065),(0,-.065)],8,.019067,-.939,1.0741),_iron)
+railClamp=plate(block(.119,.069,.061,.009,.019,-.949,.931),_mid)
+bottomRail=steel(block(.046,.023,.334,.005,.019,-.961,.75),_iron)
+
+# Forward intakes. A recessed screen, scalloped rotor and conical central boss.
+def rotor(s,a)=box(.089,.028,.026) | rot(23,0,0) | move(.135,0,0) | rot(0,0,a) | move(s*1.041,-.553,1.124)
+def inlet(s)=spin([(.218,0),(.217,.016),(.205,.03),(.191,.035),(.176,.034),(.166,.026),(.165,.005),(.179,-.005),(.218,0)],24,s*1.041,-.553,1.098)
+def rotorHub(s)=spin([(.086,0),(.089,.018),(.079,.044),(.059,.058),(.028,.072),(0,.075)],16,s*1.041,-.553,1.104)
+
+intakeGrilleP=dark(ring(.232,.016,24,1*1.041,-.553,1.103),_gap)
+intakeGrilleS=dark(ring(.232,.016,24,-1*1.041,-.553,1.103),_gap)
+intakeRimP=steel(inlet(1),_edge)
+intakeRimS=steel(inlet(-1),_edge)
+intakeBossP=steel(rotorHub(1),_mid)
+intakeBossS=steel(rotorHub(-1),_mid)
+blade0P=steel(rotor(1,0),_mid)
+blade0S=steel(rotor(-1,0),_mid)
+blade1P=steel(rotor(1,30),_iron)
+blade1S=steel(rotor(-1,30),_iron)
+blade2P=steel(rotor(1,60),_mid)
+blade2S=steel(rotor(-1,60),_mid)
+blade3P=steel(rotor(1,90),_iron)
+blade3S=steel(rotor(-1,90),_iron)
+blade4P=steel(rotor(1,120),_mid)
+blade4S=steel(rotor(-1,120),_mid)
+blade5P=steel(rotor(1,150),_iron)
+blade5S=steel(rotor(-1,150),_iron)
+blade6P=steel(rotor(1,180),_mid)
+blade6S=steel(rotor(-1,180),_mid)
+blade7P=steel(rotor(1,210),_iron)
+blade7S=steel(rotor(-1,210),_iron)
+blade8P=steel(rotor(1,240),_mid)
+blade8S=steel(rotor(-1,240),_mid)
+blade9P=steel(rotor(1,270),_iron)
+blade9S=steel(rotor(-1,270),_iron)
+blade10P=steel(rotor(1,300),_mid)
+blade10S=steel(rotor(-1,300),_mid)
+blade11P=steel(rotor(1,330),_iron)
+blade11S=steel(rotor(-1,330),_iron)
+
+# Caution tape on all six nozzle flats, following the offset thrust centres.
+# Local X points out of the facet, local Y runs around the hexagon.
+def facet(m,s,x,z,a)=m | rot(0,0,a) | scale(1,.858,1) | move(x,-.52,z) | scale(s,1,1)
+def band(s,x,z,a)=facet(block(.032,.303,.172,.006,.263,0,.096),s,x,z,a)
+def caution(s,x,z,a,y)=extrude2d([(-.079,y-.052),(-.079,y+.013),(.079,y+.058),(.079,y-.007)],.272,.288) | rot(0,90,0) | move(0,0,.096) | rot(0,0,a) | scale(1,.858,1) | move(x,-.52,z) | scale(s,1,1)
+
+band0P=dark(band(1,1.071,.059,0),_gap)
+band0S=dark(band(-1,1.048,.064,0),_gap)
+flash00P=insignia(caution(1,1.071,.059,0,-.075),_gold)
+flash00S=insignia(caution(-1,1.048,.064,0,-.075),_gold)
+flash01P=insignia(caution(1,1.071,.059,0,.074),_gold)
+flash01S=insignia(caution(-1,1.048,.064,0,.074),_gold)
+band1P=dark(band(1,1.071,.059,60),_gap)
+band1S=dark(band(-1,1.048,.064,60),_gap)
+flash10P=insignia(caution(1,1.071,.059,60,-.075),_gold)
+flash10S=insignia(caution(-1,1.048,.064,60,-.075),_gold)
+flash11P=insignia(caution(1,1.071,.059,60,.074),_gold)
+flash11S=insignia(caution(-1,1.048,.064,60,.074),_gold)
+band2P=dark(band(1,1.071,.059,120),_gap)
+band2S=dark(band(-1,1.048,.064,120),_gap)
+flash20P=insignia(caution(1,1.071,.059,120,-.075),_gold)
+flash20S=insignia(caution(-1,1.048,.064,120,-.075),_gold)
+flash21P=insignia(caution(1,1.071,.059,120,.074),_gold)
+flash21S=insignia(caution(-1,1.048,.064,120,.074),_gold)
+band3P=dark(band(1,1.071,.059,180),_gap)
+band3S=dark(band(-1,1.048,.064,180),_gap)
+flash30P=insignia(caution(1,1.071,.059,180,-.075),_gold)
+flash30S=insignia(caution(-1,1.048,.064,180,-.075),_gold)
+flash31P=insignia(caution(1,1.071,.059,180,.074),_gold)
+flash31S=insignia(caution(-1,1.048,.064,180,.074),_gold)
+band4P=dark(band(1,1.071,.059,240),_gap)
+band4S=dark(band(-1,1.048,.064,240),_gap)
+flash40P=insignia(caution(1,1.071,.059,240,-.075),_gold)
+flash40S=insignia(caution(-1,1.048,.064,240,-.075),_gold)
+flash41P=insignia(caution(1,1.071,.059,240,.074),_gold)
+flash41S=insignia(caution(-1,1.048,.064,240,.074),_gold)
+band5P=dark(band(1,1.071,.059,300),_gap)
+band5S=dark(band(-1,1.048,.064,300),_gap)
+flash50P=insignia(caution(1,1.071,.059,300,-.075),_gold)
+flash50S=insignia(caution(-1,1.048,.064,300,-.075),_gold)
+flash51P=insignia(caution(1,1.071,.059,300,.074),_gold)
+flash51S=insignia(caution(-1,1.048,.064,300,.074),_gold)
+
+# Service hatch and side turbine. Port and starboard cheeks flare by 3 rees.
+def flank(m,s)=m | rot(0,3,0) | move(1.358,-.533,.59) | scale(s,1,1)
+def axial(m,s)=m | rot(0,90,0) | scale(1,.885,1.22) | move(1.369,-.535,.588) | scale(s,1,1)
+def ventBezel(s)=axial(revolve([(.195,-.043),(.2,-.026),(.194,.012),(.184,.016),(.161,.016),(.153,.009),(.152,-.044),(.195,-.043)],segs=20),s)
+def ventVane(s,a)=axial(box(.112,.022,.017) | rot(25,0,0) | move(.101,0,.004) | rot(0,0,a),s)
+
+cheekP=plate(flank(block(.023,.33,.559,.01,0,0,0),1),_sage)
+cheekS=plate(flank(block(.023,.33,.559,.01,0,0,0),-1),_sage)
+ventRimP=steel(ventBezel(1),_edge)
+ventRimS=steel(ventBezel(-1),_edge)
+ventWellP=dark(axial(cyl(.162,.025,segs=20,at=(0,0,-.012)),1),_gap)
+ventWellS=dark(axial(cyl(.162,.025,segs=20,at=(0,0,-.012)),-1),_gap)
+ventHubP=steel(axial(cone(.069,.051,.037,segs=12,at=(0,0,.008)),1),_iron)
+ventHubS=steel(axial(cone(.069,.051,.037,segs=12,at=(0,0,.008)),-1),_iron)
+vent0P=steel(ventVane(1,0),_mid)
+vent0S=steel(ventVane(-1,0),_mid)
+vent1P=steel(ventVane(1,36),_mid)
+vent1S=steel(ventVane(-1,36),_mid)
+vent2P=steel(ventVane(1,72),_mid)
+vent2S=steel(ventVane(-1,72),_mid)
+vent3P=steel(ventVane(1,108),_mid)
+vent3S=steel(ventVane(-1,108),_mid)
+vent4P=steel(ventVane(1,144),_mid)
+vent4S=steel(ventVane(-1,144),_mid)
+vent5P=steel(ventVane(1,180),_mid)
+vent5S=steel(ventVane(-1,180),_mid)
+vent6P=steel(ventVane(1,216),_mid)
+vent6S=steel(ventVane(-1,216),_mid)
+vent7P=steel(ventVane(1,252),_mid)
+vent7S=steel(ventVane(-1,252),_mid)
+vent8P=steel(ventVane(1,288),_mid)
+vent8S=steel(ventVane(-1,288),_mid)
+vent9P=steel(ventVane(1,324),_mid)
+vent9S=steel(ventVane(-1,324),_mid)
+
+# Upper pod shields, with darker hinges and cooling slots.
+def shroud(s)=slab((1.085,-.222,.274),(1.338,-.367,.274),(1.374,-.326,.86),(1.087,-.125,.86),.033) | scale(s,1,1)
+def louver(s,z)=box(.203,.034,.035) | rot(8,0,-34) | move(1.237,-.294+.158*(z-.274),z) | scale(s,1,1)
+
+shroudP=plate(shroud(1),_light)
+shroudS=plate(shroud(-1),_light)
+cooler0P=dark(louver(1,0.460),_deep)
+cooler0S=dark(louver(-1,0.460),_deep)
+cooler1P=dark(louver(1,0.517),_deep)
+cooler1S=dark(louver(-1,0.517),_deep)
+cooler2P=dark(louver(1,0.574),_deep)
+cooler2S=dark(louver(-1,0.574),_deep)
+cooler3P=dark(louver(1,0.631),_deep)
+cooler3S=dark(louver(-1,0.631),_deep)
+cooler4P=dark(louver(1,0.688),_deep)
+cooler4S=dark(louver(-1,0.688),_deep)
+browP=plate(pair(slab((1.072,-.116,.92),(1.363,-.317,.919),(1.306,-.39,1.087),(1.048,-.213,1.089),.027),1),_sage)
+browS=plate(pair(slab((1.072,-.116,.92),(1.363,-.317,.919),(1.306,-.39,1.087),(1.048,-.213,1.089),.027),-1),_sage)
+insideShieldP=plate(pair(slab((.792,-.37,.27),(1.048,-.212,.27),(1.051,-.12,.86),(.759,-.321,.86),.026),1),_sage)
+insideShieldS=plate(pair(slab((.792,-.37,.27),(1.048,-.212,.27),(1.051,-.12,.86),(.759,-.321,.86),.026),-1),_sage)
+
+# Laminated wing skins. Follow the changing dihedral at the upper surface
+# and divide the chord at the spar and the rear control link.
+def deck(x,z)=(x,.104+.068*x,z)
+def skin(s,x,u,f,g,r,q)=slab(deck(x,f),deck(u,g),deck(u,q),deck(x,r),.024) | scale(s,1,1)
+def track(s,x,z,w,d)=block(w,.015,d,.003,0,0,0) | rot(0,6,3.55) | move(x,.116+.068*x,z) | scale(s,1,1)
+
+wingTile0P=plate(skin(1,0.524,1.016,0.869,0.714,0.759,0.619),_mid)
+wingTile0S=plate(skin(-1,0.524,1.016,0.869,0.714,0.759,0.619),_mid)
+wingTile1P=dark(skin(1,1.036,1.844,0.709,0.45,0.615,0.407),_slate)
+wingTile1S=dark(skin(-1,1.036,1.844,0.709,0.45,0.615,0.407),_slate)
+wingTile2P=dark(skin(1,0.52,0.79,0.742,0.675,0.414,0.387),_slate)
+wingTile2S=dark(skin(-1,0.52,0.79,0.742,0.675,0.414,0.387),_slate)
+wingTile3P=dark(skin(1,0.806,1.29,0.66,0.533,0.387,0.339),_teal)
+wingTile3S=dark(skin(-1,0.806,1.29,0.66,0.533,0.387,0.339),_teal)
+wingTile4P=dark(skin(1,1.307,1.86,0.528,0.386,0.337,0.281),_slate)
+wingTile4S=dark(skin(-1,1.307,1.86,0.528,0.386,0.337,0.281),_slate)
+wingTile5P=plate(skin(1,0.578,1.174,0.392,0.331,0.318,0.254),_mid)
+wingTile5S=plate(skin(-1,0.578,1.174,0.392,0.331,0.318,0.254),_mid)
+wingTile6P=dark(skin(1,1.191,1.855,0.33,0.261,0.254,0.194),_teal)
+wingTile6S=dark(skin(-1,1.191,1.855,0.33,0.261,0.254,0.194),_teal)
+link0P=dark(track(1,0.956,0.47,0.259,0.033),_iron)
+link0S=dark(track(-1,0.956,0.47,0.259,0.033),_iron)
+link1P=dark(track(1,1.18,0.46,0.16,0.153),_deep)
+link1S=dark(track(-1,1.18,0.46,0.16,0.153),_deep)
+link2P=dark(track(1,1.41,0.422,0.26,0.029),_mid)
+link2S=dark(track(-1,1.41,0.422,0.26,0.029),_mid)
+link3P=dark(track(1,1.678,0.375,0.16,0.019),_iron)
+link3S=dark(track(-1,1.678,0.375,0.16,0.019),_iron)
+link4P=dark(track(1,1.526,0.345,0.322,0.017),_iron)
+link4S=dark(track(-1,1.526,0.345,0.322,0.017),_iron)
+hinge0P=steel(track(1,1.123,.46,.017,.117) | move(0,.01,0),_iron)
+hinge0S=steel(track(-1,1.123,.46,.017,.117) | move(0,.01,0),_iron)
+hinge1P=steel(track(1,1.161,.46,.017,.117) | move(0,.01,0),_iron)
+hinge1S=steel(track(-1,1.161,.46,.017,.117) | move(0,.01,0),_iron)
+hinge2P=steel(track(1,1.199,.46,.017,.117) | move(0,.01,0),_iron)
+hinge2S=steel(track(-1,1.199,.46,.017,.117) | move(0,.01,0),_iron)
+hinge3P=steel(track(1,1.237,.46,.017,.117) | move(0,.01,0),_iron)
+hinge3S=steel(track(-1,1.237,.46,.017,.117) | move(0,.01,0),_iron)
+
+# Fin faces use a common canted local plane. The rudder seam follows
+# the break in the trailing edge. Dorsal plates step down onto the boom.
+def rudderTrim(m,s)=m | rot(0,0,12) | move(.657,.575,-2.4) | scale(s,1,1) | move(-.0055*(1-s),0,0)
+def finPanel(p,s)=rudderTrim(extrude2d(p,-.01,.011) | rot(0,90,0),s)
+
+finSkin0P=dark(finPanel([(-.256,.032),(.084,.032),(.074,.353),(-.257,.414),(-.308,.36)],1),_teal)
+finSkin0S=dark(finPanel([(-.256,.032),(.084,.032),(.074,.353),(-.257,.414),(-.308,.36)],-1),_teal)
+finSkin1P=plate(finPanel([(-.211,-.319),(.096,-.349),(.085,.009),(-.255,.009)],1),_mid)
+finSkin1S=plate(finPanel([(-.211,-.319),(.096,-.349),(.085,.009),(-.255,.009)],-1),_mid)
+finSkin2P=plate(finPanel([(.111,.015),(.328,.015),(.139,.375),(.097,.365)],1),_mid)
+finSkin2S=plate(finPanel([(.111,.015),(.328,.015),(.139,.375),(.097,.365)],-1),_mid)
+finSkin3P=dark(finPanel([(.129,-.354),(.197,-.36),(.332,-.009),(.111,-.009)],1),_teal)
+finSkin3S=dark(finPanel([(.129,-.354),(.197,-.36),(.332,-.009),(.111,-.009)],-1),_teal)
+finSlot0P=dark(rudderTrim(block(.017,.023,.207,.004,.01,0.097,.102),1),_gap)
+finSlot0S=dark(rudderTrim(block(.017,.023,.207,.004,.01,0.097,.102),-1),_gap)
+finSlot1P=dark(rudderTrim(block(.017,.023,.207,.004,.01,0.149,.102),1),_gap)
+finSlot1S=dark(rudderTrim(block(.017,.023,.207,.004,.01,0.149,.102),-1),_gap)
+finSlot2P=dark(rudderTrim(block(.017,.023,.207,.004,.01,0.201,.102),1),_gap)
+finSlot2S=dark(rudderTrim(block(.017,.023,.207,.004,.01,0.201,.102),-1),_gap)
+
+def ridge(s,a,b,w,u,y,v)=slab((.011,y,a),(w,y,a),(u,v,b),(.011,v,b),.022) | scale(s,1,1)
+
+ridgeCap0P=dark(ridge(1,-.218,.19,.348,.29,.779,.779),_slate)
+ridgeCap0S=dark(ridge(-1,-.218,.19,.348,.29,.779,.779),_slate)
+ridgeCap1P=dark(ridge(1,.212,.611,.285,.217,.779,.779),_mid)
+ridgeCap1S=dark(ridge(-1,.212,.611,.285,.217,.779,.779),_mid)
+ridgeCap2P=dark(ridge(1,.633,.766,.211,.174,.779,.779),_slate)
+ridgeCap2S=dark(ridge(-1,.633,.766,.211,.174,.779,.779),_slate)
+ridgeCap3P=dark(ridge(1,-.272,-.884,.323,.174,.765,.591),_slate)
+ridgeCap3S=dark(ridge(-1,-.272,-.884,.323,.174,.765,.591),_slate)
+ridgeCap4P=dark(ridge(1,-.919,-1.476,.166,.15,.579,.566),_teal)
+ridgeCap4S=dark(ridge(-1,-.919,-1.476,.166,.15,.579,.566),_teal)
+ridgeCap5P=dark(ridge(1,-1.53,-1.953,.153,.13,.565,.66),_slate)
+ridgeCap5S=dark(ridge(-1,-1.53,-1.953,.153,.13,.565,.66),_slate)
+spineSlot0P=dark(pair(block(.139,.02,.023,.004,.12,.791,0.270),1),_deep)
+spineSlot0S=dark(pair(block(.139,.02,.023,.004,.12,.791,0.270),-1),_deep)
+spineSlot1P=dark(pair(block(.139,.02,.023,.004,.12,.791,0.325),1),_deep)
+spineSlot1S=dark(pair(block(.139,.02,.023,.004,.12,.791,0.325),-1),_deep)
+spineSlot2P=dark(pair(block(.139,.02,.023,.004,.12,.791,0.380),1),_deep)
+spineSlot2S=dark(pair(block(.139,.02,.023,.004,.12,.791,0.380),-1),_deep)
+spineSlot3P=dark(pair(block(.139,.02,.023,.004,.12,.791,0.435),1),_deep)
+spineSlot3S=dark(pair(block(.139,.02,.023,.004,.12,.791,0.435),-1),_deep)
+spineSlot4P=dark(pair(block(.139,.02,.023,.004,.12,.791,0.490),1),_deep)
+spineSlot4S=dark(pair(block(.139,.02,.023,.004,.12,.791,0.490),-1),_deep)
+spineSlot5P=dark(pair(block(.139,.02,.023,.004,.12,.791,0.545),1),_deep)
+spineSlot5S=dark(pair(block(.139,.02,.023,.004,.12,.791,0.545),-1),_deep)
+
+# Side of the raised spine, carrying the four-armed crest from the atlas.
+def escutcheon(m,s)=m | rot(0,9,18) | move(.392,.437,.424) | scale(s,1,1)
+def crestShape(p,s,d)=escutcheon(extrude2d(p,d-.012,d+.005) | rot(0,90,0),s)
+def crestArm(s,a)=escutcheon(extrude2d([(-.021,.03),(.021,.03),(.058,.089),(0,.062),(-.058,.089)],.026,.041) | rot(0,0,a) | rot(0,90,0),s)
+_rust=(.40,.224,.166)
+_ivory=(.655,.693,.612)
+
+blazonBaseP=dark(escutcheon(block(.069,.474,.568,.029,-.023,0,0),1),_teal)
+blazonBaseS=dark(escutcheon(block(.069,.474,.568,.029,-.023,0,0),-1),_teal)
+blazonP=insignia(crestShape([(-.107,-.098),(-.072,-.128),(.072,-.128),(.107,-.098),(.107,.108),(.081,.126),(-.081,.126),(-.107,.108)],1,.024),_rust)
+blazonS=insignia(crestShape([(-.107,-.098),(-.072,-.128),(.072,-.128),(.107,-.098),(.107,.108),(.081,.126),(-.081,.126),(-.107,.108)],-1,.024),_rust)
+emblem0P=insignia(crestArm(1,0),_ivory)
+emblem0S=insignia(crestArm(-1,0),_ivory)
+emblem1P=insignia(crestArm(1,90),_ivory)
+emblem1S=insignia(crestArm(-1,90),_ivory)
+emblem2P=insignia(crestArm(1,180),_ivory)
+emblem2S=insignia(crestArm(-1,180),_ivory)
+emblem3P=insignia(crestArm(1,270),_ivory)
+emblem3S=insignia(crestArm(-1,270),_ivory)
+crestRingP=insignia(escutcheon(cyl(.044,.021,segs=12,axis=x,at=(.038,0,0)),1),_gap)
+crestRingS=insignia(escutcheon(cyl(.044,.021,segs=12,axis=x,at=(.038,0,0)),-1),_gap)
+crestBossP=insignia(escutcheon(cyl(.029,.013,segs=12,axis=x,at=(.049,0,0)),1),(.57,.509,.37))
+crestBossS=insignia(escutcheon(cyl(.029,.013,segs=12,axis=x,at=(.049,0,0)),-1),(.57,.509,.37))
+
+# Raised edges around the equipment pack beneath the boom.
+def pack(z)=block(.642,.222,.269,.029,-.002,-.085,z)
+aftCassette=steel(pack(-1.574),_iron)
+foreCassette=steel(pack(-.923) | move(0,-.004,0),_iron)
+heatSink=dark(block(.553,.186,.334,.018,0,-.085,-1.25),_gap)
+
+heatFin0=steel(block(.616,.18,.021,.005,0,-.071,-1.380),_iron)
+heatFin1=steel(block(.616,.18,.021,.005,0,-.071,-1.328),_iron)
+heatFin2=steel(block(.616,.18,.021,.005,0,-.071,-1.276),_iron)
+heatFin3=steel(block(.616,.18,.021,.005,0,-.071,-1.224),_iron)
+heatFin4=steel(block(.616,.18,.021,.005,0,-.071,-1.172),_iron)
+heatFin5=steel(block(.616,.18,.021,.005,0,-.071,-1.120),_iron)
+servo0P=dark(pair(block(.041,.138,.203,.012,.32,-.083,-1.574),1),_teal)
+servo0S=dark(pair(block(.041,.138,.203,.012,.32,-.083,-1.574),-1),_teal)
+hub0P=steel(cyl(.052,.021,segs=12,axis=x,at=(1*.341,-.083,-1.574)),_edge)
+hub0S=steel(cyl(.052,.021,segs=12,axis=x,at=(-1*.341,-.083,-1.574)),_edge)
+servo1P=dark(pair(block(.041,.138,.203,.012,.32,-.083,-0.923),1),_teal)
+servo1S=dark(pair(block(.041,.138,.203,.012,.32,-.083,-0.923),-1),_teal)
+hub1P=steel(cyl(.052,.021,segs=12,axis=x,at=(1*.341,-.083,-0.923)),_edge)
+hub1S=steel(cyl(.052,.021,segs=12,axis=x,at=(-1*.341,-.083,-0.923)),_edge)
+
+# Canopy. The centre bow is aft of the reserved eye volume.
+def rail(path,r)=sweep([(r*cos(i*pi/4),r*sin(i*pi/4)) for i in range(8)],path)
+def capRail(s)=rail([(.19,.505,1.07),(.19,.3,1.54),(.187,.226,1.706),(.169,.054,2.076),(.168,.016,2.139),(.17,-.171,2.33),(.147,-.254,2.409)],.01) | scale(s,1,1)
+def sillRail(s)=rail([(.317,.358,1.09),(.317,.167,1.54),(.312,.1,1.705),(.293,-.079,2.07),(.283,-.12,2.136),(.265,-.294,2.328),(.177,-.32,2.411)],.016) | scale(s,1,1)
+def windBow(z,w,y,r,h,d)=rail([(-w,y,z),(-r,h-.019,z),(.022-r,h,z),(r-.022,h,z),(r,h-.019,z),(w,y,z)],d)
+rearBow=plate(windBow(1.079,.319,.366,.197,.51,.027),_mid)
+canopyBow=steel(windBow(1.54,.316,.166,.193,.303,.017),_edge)
+
+frontSeal=plate(windBow(2.407,.175,-.323,.15,-.255,.014),_mid)
+
+cantrailP=steel(capRail(1),_iron)
+cantrailS=steel(capRail(-1),_iron)
+sillP=plate(sillRail(1),_mid)
+sillS=plate(sillRail(-1),_mid)
+
+# Canopy skirt and stepped cheeks, outside the pilot's field of view.
+
+
+def collar(s,a,b,c,d)=slab(a,b,c,d,.04) | scale(s,1,1)
+
+skirt0P=plate(collar(1,(.319,.325,1.119),(.326,.171,1.497),(.42,-.177,1.485),(.453,.053,1.111)),_mid)
+skirt0S=plate(collar(-1,(.319,.325,1.119),(.326,.171,1.497),(.42,-.177,1.485),(.453,.053,1.111)),_mid)
+skirt1P=plate(collar(1,(.326,.154,1.524),(.318,.057,1.779),(.352,-.42,1.773),(.414,-.205,1.504)),_sage)
+skirt1S=plate(collar(-1,(.326,.154,1.524),(.318,.057,1.779),(.352,-.42,1.773),(.414,-.205,1.504)),_sage)
+skirt2P=plate(collar(1,(.317,.037,1.803),(.297,-.103,2.075),(.301,-.536,2.075),(.352,-.451,1.799)),_light)
+skirt2S=plate(collar(-1,(.317,.037,1.803),(.297,-.103,2.075),(.301,-.536,2.075),(.352,-.451,1.799)),_light)
+skirt3P=plate(collar(1,(.295,-.128,2.097),(.27,-.309,2.323),(.279,-.556,2.306),(.301,-.55,2.097)),_mid)
+skirt3S=plate(collar(-1,(.295,-.128,2.097),(.27,-.309,2.323),(.279,-.556,2.306),(.301,-.55,2.097)),_mid)
+skirt4P=plate(collar(1,(.26,-.316,2.339),(.168,-.33,2.413),(.176,-.528,2.411),(.272,-.539,2.332)),_sage)
+skirt4S=plate(collar(-1,(.26,-.316,2.339),(.168,-.33,2.413),(.176,-.528,2.411),(.272,-.539,2.332)),_sage)
+
+# Simple furniture for the separate cockpit pass.
+seat=cabin(block(.289,.108,.244,.028,0,-.117,1.556),_deep)
+seatBack=cabin(block(.287,.303,.09,.025,0,0,0) | rot(-9,0,0) | move(0,.031,1.45),_iron)
+headRest=cabin(block(.18,.122,.093,.025,0,.199,1.429),_gap)
+stick=cabin(rail([(.05,-.149,1.806),(.05,-.066,1.806),(.05,-.024,1.79)],.017),_iron)
+throttle=cabin(block(.041,.102,.066,.01,-.156,-.081,1.686),_iron)
+console=cabin(block(.353,.114,.095,.02,0,-.118,1.902),_gap)
+
+# Gun mantlets, sleeves and retaining nuts. Deep counterbores in all four barrels.
+def mantle(x,y,z)=spin([(.087,0),(.103,.021),(.103,.095),(.099,.109),(.085,.122),(.078,.14),(.068,.149),(.047,.149),(.044,.123),(0,.123)],16,x,y,z)
+def collarNut(x,y,z,r)=spin([(r*.9,0),(r,.006),(r,.029),(r*.87,.035),(r*.74,.035),(r*.74,0),(r*.9,0)],12,x,y,z)
+def bushing(x,y,z)=spin([(.053,0),(.063,.009),(.063,.027),(.057,.036),(.045,.036),(.044,0),(.053,0)],16,x,y,z)
+chinBase=dark(block(.314,.196,.119,.021,0,-.668,2.506),_slate)
+chinMantlet=steel(mantle(0,-.687,2.465),_iron)
+topMantlet=steel(mantle(0,.655,.872),_iron)
+topBearing=dark(block(.252,.217,.177,.028,0,.637,.818),_teal)
+
+sideMantletP=dark(mantle(1*.461,-.324,1.328),_deep)
+sideMantletS=dark(mantle(-1*.461,-.324,1.328),_deep)
+sideGasketP=steel(bushing(1*.461,-.324,1.467),_edge)
+sideGasketS=steel(bushing(-1*.461,-.324,1.467),_edge)
+sleeve0P=steel(collarNut(1*.461,-.324,1.579,.055),_edge)
+sleeve0S=steel(collarNut(-1*.461,-.324,1.579,.055),_edge)
+sleeve1P=steel(collarNut(1*.461,-.324,1.755,.055),_iron)
+sleeve1S=steel(collarNut(-1*.461,-.324,1.755,.055),_iron)
+sleeve2P=steel(collarNut(1*.461,-.324,2.253,.055),_edge)
+sleeve2S=steel(collarNut(-1*.461,-.324,2.253,.055),_edge)
+sleeve3P=steel(collarNut(1*.461,-.324,2.311,.055),_iron)
+sleeve3S=steel(collarNut(-1*.461,-.324,2.311,.055),_iron)
+noseBand0=steel(collarNut(0,-0.687,2.5210,0.058),_edge)
+noseBand1=steel(collarNut(0,-0.687,2.5740,0.058),_iron)
+noseBand2=steel(collarNut(0,-0.687,2.6420,0.058),_iron)
+noseBand3=steel(collarNut(0,-0.687,2.7040,0.038),_edge)
+noseBand4=steel(collarNut(0,-0.687,2.7840,0.038),_iron)
+topBand0=steel(collarNut(0,0.655,1.0540,0.058),_edge)
+topBand1=steel(collarNut(0,0.655,1.1070,0.058),_iron)
+topBand2=steel(collarNut(0,0.655,1.1750,0.058),_iron)
+topBand3=steel(collarNut(0,0.655,1.2370,0.038),_edge)
+topBand4=steel(collarNut(0,0.655,1.3170,0.038),_iron)
+flashGuardP=steel(collarNut(1*.461,-.324,2.564,.039),_edge)
+flashGuardS=steel(collarNut(-1*.461,-.324,2.564,.039),_edge)
+sightRibP=dark(block(.024,.019,.437,.005,1*.461,-.283,2.05),_slate)
+sightRibS=dark(block(.024,.019,.437,.005,-1*.461,-.283,2.05),_slate)
+
+# Sloped front armour, lamp pairs in black recesses on the lateral chines.
+def landing(m,s)=m | rot(0,37,0) | move(.514,-.84,1.703) | scale(s,1,1)
+def landingCup(s,u)=landing(revolve([(.051,0),(.049,.019),(.042,.026),(.031,.026),(.03,.003),(.051,0)],segs=12) | move(u,0,0),s)
+def landingBulb(s,u)=landing(sphere(.031,segs=12,rings=6) | scale(1,1,.61) | move(u,0,.016),s)
+noseBaffle=plate(block(.324,.235,.066,.019,0,-.433,2.412),_mid)
+
+noseSlat0=steel(block(.265,.023,.031,.006,0,-0.507,2.446),_iron)
+noseSlat1=steel(block(.265,.023,.031,.006,0,-0.459,2.446),_iron)
+noseSlat2=steel(block(.265,.023,.031,.006,0,-0.411,2.446),_iron)
+noseSlat3=steel(block(.265,.023,.031,.006,0,-0.363,2.446),_iron)
+lampCaseP=dark(landing(block(.281,.141,.065,.022,0,0,-.023),1),_gap)
+lampCaseS=dark(landing(block(.281,.141,.065,.022,0,0,-.023),-1),_gap)
+recess0P=steel(landingCup(1,-.063),_iron)
+recess0S=steel(landingCup(-1,-.063),_iron)
+landingLamp0P=lamp(landingBulb(1,-.063))
+landingLamp0S=lamp(landingBulb(-1,-.063))
+recess1P=steel(landingCup(1,.063),_iron)
+recess1S=steel(landingCup(-1,.063),_iron)
+landingLamp1P=lamp(landingBulb(1,.063))
+landingLamp1S=lamp(landingBulb(-1,.063))
+
+# Shoulder armour and flank inspection doors.
+def shoulder(s,a,b,c,d)=slab(a,b,c,d,.031) | scale(s,1,1)
+
+pauldron0P=plate(shoulder(1,(.546,.007,.69),(.52,.012,.975),(.733,-.186,1.0),(.727,-.143,.71)),_sage)
+pauldron0S=plate(shoulder(-1,(.546,.007,.69),(.52,.012,.975),(.733,-.186,1.0),(.727,-.143,.71)),_sage)
+pauldron1P=plate(shoulder(1,(.515,.012,1.014),(.464,-.031,1.258),(.727,-.337,1.264),(.727,-.191,1.032)),_light)
+pauldron1S=plate(shoulder(-1,(.515,.012,1.014),(.464,-.031,1.258),(.727,-.337,1.264),(.727,-.191,1.032)),_light)
+pauldron2P=plate(shoulder(1,(.462,-.063,1.283),(.423,-.382,1.485),(.734,-.638,1.495),(.727,-.365,1.288)),_mid)
+pauldron2S=plate(shoulder(-1,(.462,-.063,1.283),(.423,-.382,1.485),(.734,-.638,1.495),(.727,-.365,1.288)),_mid)
+pauldron3P=plate(shoulder(1,(.742,-.411,1.297),(.742,-.697,1.494),(.742,-.889,1.502),(.742,-.889,1.296)),_sage)
+pauldron3S=plate(shoulder(-1,(.742,-.411,1.297),(.742,-.697,1.494),(.742,-.889,1.502),(.742,-.889,1.296)),_sage)
+pauldron4P=plate(shoulder(1,(.314,-.567,2.008),(.309,-.584,2.246),(.286,-.881,2.255),(.325,-.889,2.008)),_mid)
+pauldron4S=plate(shoulder(-1,(.314,-.567,2.008),(.309,-.584,2.246),(.286,-.881,2.255),(.325,-.889,2.008)),_mid)
+pauldron5P=plate(shoulder(1,(.338,-.587,1.843),(.318,-.566,1.983),(.322,-.891,1.981),(.345,-.887,1.845)),_sage)
+pauldron5S=plate(shoulder(-1,(.338,-.587,1.843),(.318,-.566,1.983),(.322,-.891,1.981),(.345,-.887,1.845)),_sage)
+flankDoorP=plate(block(.044,.297,.407,.018,1*.74,-.742,1.062),_mid)
+flankDoorS=plate(block(.044,.297,.407,.018,-1*.74,-.742,1.062),_mid)
+flankInsertP=dark(block(.026,.193,.23,.011,1*.75,-.742,1.088),_teal)
+flankInsertS=dark(block(.026,.193,.23,.011,-1*.75,-.742,1.088),_teal)
+ventSlot0P=steel(block(.027,.126,.019,.005,1*.763,-.742,1.016),_iron)
+ventSlot0S=steel(block(.027,.126,.019,.005,-1*.763,-.742,1.016),_iron)
+ventSlot1P=steel(block(.027,.126,.019,.005,1*.763,-.742,1.065),_iron)
+ventSlot1S=steel(block(.027,.126,.019,.005,-1*.763,-.742,1.065),_iron)
+ventSlot2P=steel(block(.027,.126,.019,.005,1*.763,-.742,1.114),_iron)
+ventSlot2S=steel(block(.027,.126,.019,.005,-1*.763,-.742,1.114),_iron)
+ventSlot3P=steel(block(.027,.126,.019,.005,1*.763,-.742,1.163),_iron)
+ventSlot3S=steel(block(.027,.126,.019,.005,-1*.763,-.742,1.163),_iron)
+
+# Protective sump and underside swirl marking around the circular service port.
+def underside(m)=m | rot(90,0,0) | move(0,-.925,1.413)
+def swirl(a)=extrude2d([(-.024,.13),(.026,.146),(.093,.193),(.047,.2)],.016,.03) | rot(0,0,a)
+bellyDisk=dark(underside(cyl(.234,.045,segs=24)),_gap)
+sump=steel(underside(revolve([(.157,0),(.15,.029),(.133,.04),(.118,.042),(.108,.033),(.109,.021),(.157,0)],segs=24)),_iron)
+sumpLid=plate(underside(cyl(.112,.034,segs=16,at=(0,0,.014))),_teal)
+
+swirl0=insignia(underside(swirl(0)),_gold)
+swirl1=insignia(underside(swirl(45)),_gold)
+swirl2=insignia(underside(swirl(90)),_gold)
+swirl3=insignia(underside(swirl(135)),_gold)
+swirl4=insignia(underside(swirl(180)),_gold)
+swirl5=insignia(underside(swirl(225)),_gold)
+swirl6=insignia(underside(swirl(270)),_gold)
+swirl7=insignia(underside(swirl(315)),_gold)
+bellyPlate0P=plate(block(0.38,.031,0.439,.009,1*0.5,-.912,0.538),_mid)
+bellyPlate0S=plate(block(0.38,.031,0.439,.009,-1*0.5,-.912,0.538),_mid)
+bellyPlate1P=plate(block(0.38,.031,0.364,.009,1*0.5,-.912,0.957),_sage)
+bellyPlate1S=plate(block(0.38,.031,0.364,.009,-1*0.5,-.912,0.957),_sage)
+bellyPlate2P=plate(block(0.374,.031,0.339,.009,1*0.5,-.912,1.33),_mid)
+bellyPlate2S=plate(block(0.374,.031,0.339,.009,-1*0.5,-.912,1.33),_mid)
+bellyPlate3P=plate(block(0.16,.031,0.647,.009,1*0.184,-.912,0.637),_teal)
+bellyPlate3S=plate(block(0.16,.031,0.647,.009,-1*0.184,-.912,0.637),_teal)
+bellyPlate4P=plate(block(0.235,.031,0.429,.009,1*0.138,-.912,1.939),_mid)
+bellyPlate4S=plate(block(0.235,.031,0.429,.009,-1*0.138,-.912,1.939),_mid)
+
+# Tail boom inspection covers and quick-release locks.
+def cover(a,b,c,d,s)=slab(a,b,c,d,.032) | scale(s,1,1)
+def stud(s,x,y,z)=cone(.018,.014,.014,segs=8) | rot(0,90,0) | move(x,y,z) | scale(s,1,1)
+
+boomPanel0P=dark(cover((.202,.513,-.948),(.197,.514,-1.48),(.201,.173,-1.48),(.219,.169,-.948),1),_slate)
+boomPanel0S=dark(cover((.202,.513,-.948),(.197,.514,-1.48),(.201,.173,-1.48),(.219,.169,-.948),-1),_slate)
+boomPanel1P=dark(cover((.195,.513,-1.532),(.174,.611,-1.979),(.181,.321,-1.979),(.198,.21,-1.532),1),_teal)
+boomPanel1S=dark(cover((.195,.513,-1.532),(.174,.611,-1.979),(.181,.321,-1.979),(.198,.21,-1.532),-1),_teal)
+boomPanel2P=dark(cover((.35,.698,-.32),(.219,.558,-.844),(.24,.166,-.836),(.467,.095,-.316),1),_slate)
+boomPanel2S=dark(cover((.35,.698,-.32),(.219,.558,-.844),(.24,.166,-.836),(.467,.095,-.316),-1),_slate)
+boomPanel3P=dark(cover((.481,.066,-.315),(.263,.123,-.815),(.302,-.163,-.787),(.466,-.385,-.294),1),_deep)
+boomPanel3S=dark(cover((.481,.066,-.315),(.263,.123,-.815),(.302,-.163,-.787),(.466,-.385,-.294),-1),_deep)
+accessRimP=dark(block(.037,.21,.32,.015,1*.211,.338,-1.222),_gap)
+accessRimS=dark(block(.037,.21,.32,.015,-1*.211,.338,-1.222),_gap)
+accessDoorP=plate(block(.031,.171,.269,.012,1*.222,.338,-1.222),_mid)
+accessDoorS=plate(block(.031,.171,.269,.012,-1*.222,.338,-1.222),_mid)
+lock0P=steel(stud(1,0.24,0.338,-1.32),_edge)
+lock0S=steel(stud(-1,0.24,0.338,-1.32),_edge)
+lock1P=steel(stud(1,0.24,0.338,-1.124),_edge)
+lock1S=steel(stud(-1,0.24,0.338,-1.124),_edge)
+lock2P=steel(stud(1,0.342,-0.082,-1.574),_edge)
+lock2S=steel(stud(-1,0.342,-0.082,-1.574),_edge)
+lock3P=steel(stud(1,0.342,-0.082,-0.923),_edge)
+lock3S=steel(stud(-1,0.342,-0.082,-0.923),_edge)
+lock4P=steel(stud(1,0.76,-0.869,1.208),_edge)
+lock4S=steel(stud(-1,0.76,-0.869,1.208),_edge)
+lock5P=steel(stud(1,0.76,-0.869,0.914),_edge)
+lock5S=steel(stud(-1,0.76,-0.869,0.914),_edge)
+lock6P=steel(stud(1,0.76,-0.607,1.212),_edge)
+lock6S=steel(stud(-1,0.76,-0.607,1.212),_edge)
+crestBolt0P=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,-0.19,0.224)),1),_edge)
+crestBolt0S=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,-0.19,0.224)),-1),_edge)
+crestBolt1P=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,0.19,0.224)),1),_edge)
+crestBolt1S=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,0.19,0.224)),-1),_edge)
+crestBolt2P=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,-0.19,-0.224)),1),_edge)
+crestBolt2S=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,-0.19,-0.224)),-1),_edge)
+crestBolt3P=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,0.19,-0.224)),1),_edge)
+crestBolt3S=steel(escutcheon(cyl(.017,.016,segs=8,axis=x,at=(.014,0.19,-0.224)),-1),_edge)
+sparRivet0P=steel(cyl(.012,.014,segs=8,axis=y,at=(1*0.600,0.1590,0.7840)),_iron)
+sparRivet0S=steel(cyl(.012,.014,segs=8,axis=y,at=(-1*0.600,0.1590,0.7840)),_iron)
+sparRivet1P=steel(cyl(.012,.014,segs=8,axis=y,at=(1*0.788,0.1718,0.7270)),_iron)
+sparRivet1S=steel(cyl(.012,.014,segs=8,axis=y,at=(-1*0.788,0.1718,0.7270)),_iron)
+sparRivet2P=steel(cyl(.012,.014,segs=8,axis=y,at=(1*0.976,0.1846,0.6700)),_iron)
+sparRivet2S=steel(cyl(.012,.014,segs=8,axis=y,at=(-1*0.976,0.1846,0.6700)),_iron)
+sparRivet3P=steel(cyl(.012,.014,segs=8,axis=y,at=(1*1.164,0.1974,0.6130)),_iron)
+sparRivet3S=steel(cyl(.012,.014,segs=8,axis=y,at=(-1*1.164,0.1974,0.6130)),_iron)
+sparRivet4P=steel(cyl(.012,.014,segs=8,axis=y,at=(1*1.352,0.2102,0.5560)),_iron)
+sparRivet4S=steel(cyl(.012,.014,segs=8,axis=y,at=(-1*1.352,0.2102,0.5560)),_iron)
+
+# Machined retaining ring at the bell throat. Ribs between the flared
+# outer lip and the neutral insert stop outside the smoke passage.
+def edgeRing(s,x,z)=spin([(.215,0),(.222,0),(.226,.003),(.225,.011),(.213,.011),(.215,0)],24,x,-.52,z) | scale(s,1,1)
+def vane(s,x,z,a)=box(.032,.021,.063) | rot(0,-18,0) | move(.19,0,.043) | rot(0,0,a) | move(x,-.52,z) | scale(s,1,1)
+
+exhaustLipP=steel(edgeRing(1,1.071,.059),_edge)
+exhaustLipS=steel(edgeRing(-1,1.048,.064),_edge)
+nozzleRib0P=steel(vane(1,1.071,.059,15),_iron)
+nozzleRib0S=steel(vane(-1,1.048,.064,15),_iron)
+nozzleRib1P=steel(vane(1,1.071,.059,45),_iron)
+nozzleRib1S=steel(vane(-1,1.048,.064,45),_iron)
+nozzleRib2P=steel(vane(1,1.071,.059,75),_iron)
+nozzleRib2S=steel(vane(-1,1.048,.064,75),_iron)
+nozzleRib3P=steel(vane(1,1.071,.059,105),_iron)
+nozzleRib3S=steel(vane(-1,1.048,.064,105),_iron)
+nozzleRib4P=steel(vane(1,1.071,.059,135),_iron)
+nozzleRib4S=steel(vane(-1,1.048,.064,135),_iron)
+nozzleRib5P=steel(vane(1,1.071,.059,165),_iron)
+nozzleRib5S=steel(vane(-1,1.048,.064,165),_iron)
+nozzleRib6P=steel(vane(1,1.071,.059,195),_iron)
+nozzleRib6S=steel(vane(-1,1.048,.064,195),_iron)
+nozzleRib7P=steel(vane(1,1.071,.059,225),_iron)
+nozzleRib7S=steel(vane(-1,1.048,.064,225),_iron)
+nozzleRib8P=steel(vane(1,1.071,.059,255),_iron)
+nozzleRib8S=steel(vane(-1,1.048,.064,255),_iron)
+nozzleRib9P=steel(vane(1,1.071,.059,285),_iron)
+nozzleRib9S=steel(vane(-1,1.048,.064,285),_iron)
+nozzleRib10P=steel(vane(1,1.071,.059,315),_iron)
+nozzleRib10S=steel(vane(-1,1.048,.064,315),_iron)
+nozzleRib11P=steel(vane(1,1.071,.059,345),_iron)
+nozzleRib11S=steel(vane(-1,1.048,.064,345),_iron)

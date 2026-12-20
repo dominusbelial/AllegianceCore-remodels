@@ -1,0 +1,2 @@
+- Iron Coalition **troop transport** (utl27b; Troop Transport / Hvy Troop Transport). A boxy armoured personnel carrier: troop bay hull, boarding hatch(es), reinforced nose. Follow the native texture for plating, markings and colours; IC style sheet for the detail vocabulary.
+- The look comes mostly from materials and lighting (baked AO, seams, wear come later): spend triangles on silhouette, bevels, hatches, nozzles and canopy, not on fine greeble.
